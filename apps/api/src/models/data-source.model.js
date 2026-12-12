@@ -46,6 +46,22 @@ const dataSourceSchema = new Schema(
       type: documentMetadataSchema,
       default: null,
     },
+    github: {
+      type: new Schema(
+        {
+          repoId: { type: Number, required: true },
+          owner: { type: String, required: true, trim: true, maxlength: 120 },
+          repo: { type: String, required: true, trim: true, maxlength: 120 },
+          fullName: { type: String, required: true, trim: true, maxlength: 245 },
+          defaultBranch: { type: String, required: true, trim: true, maxlength: 120 },
+          private: { type: Boolean, default: true },
+          htmlUrl: { type: String, default: null, maxlength: 500 },
+          lastCommitSha: { type: String, default: null, maxlength: 80 },
+        },
+        { _id: false },
+      ),
+      default: null,
+    },
     lastScanId: {
       type: Schema.Types.ObjectId,
       ref: 'ScanJob',
@@ -70,6 +86,8 @@ const dataSourceSchema = new Schema(
 dataSourceSchema.index({ organizationId: 1, createdAt: -1 });
 dataSourceSchema.index({ organizationId: 1, type: 1, status: 1 });
 dataSourceSchema.index({ organizationId: 1, 'document.sha256': 1 });
+dataSourceSchema.index({ organizationId: 1, 'github.repoId': 1 });
+dataSourceSchema.index({ organizationId: 1, 'github.fullName': 1 });
 
 export const DataSourceModel =
   mongoose.models.DataSource ?? mongoose.model('DataSource', dataSourceSchema);

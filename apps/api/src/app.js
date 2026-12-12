@@ -57,7 +57,14 @@ export function createApp(options = {}) {
     }),
   );
 
-  app.use(express.json({ limit: '100kb' }));
+  app.use(
+    express.json({
+      limit: '512kb',
+      verify: (req, _res, buf) => {
+        req.rawBody = buf;
+      },
+    }),
+  );
   app.use(express.urlencoded({ extended: false, limit: '100kb' }));
   app.use(cookieParser(env.COOKIE_SECRET));
   app.use(sanitizeRequestMiddleware);

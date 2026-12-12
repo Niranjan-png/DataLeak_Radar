@@ -3,7 +3,9 @@ import { createApp } from './app.js';
 import { connectDatabase, disconnectDatabase } from './config/database.js';
 import { env } from './config/env.js';
 import { logger } from './config/logger.js';
+import { closeScanQueue } from './config/queue.js';
 import { connectRedis, disconnectRedis } from './config/redis.js';
+import { closeSocketServer, initializeSocketServer } from './config/socket.js';
 
 async function bootstrap() {
   try {
@@ -29,6 +31,7 @@ async function bootstrap() {
 
   const app = createApp();
   const server = http.createServer(app);
+  await initializeSocketServer(server);
 
   server.listen(env.PORT, () => {
     logger.info(
@@ -51,7 +54,12 @@ async function bootstrap() {
       });
     });
 
-    await Promise.allSettled([disconnectDatabase(), disconnectRedis()]);
+    await Promise.allSettled([
+      closeSocketServer(),
+      closeScanQueue(),
+      disconnectDatabase(),
+      disconnectRedis(),
+    ]);
     logger.info('Shutdown complete');
     process.exit(0);
   };

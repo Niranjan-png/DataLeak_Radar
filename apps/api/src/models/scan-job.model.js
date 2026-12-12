@@ -9,6 +9,7 @@ const scanSourceResultSchema = new Schema(
     lineCount: { type: Number, default: 0, min: 0 },
     charCount: { type: Number, default: 0, min: 0 },
     segmentCount: { type: Number, default: 0, min: 0 },
+    findingsCount: { type: Number, default: 0, min: 0 },
     error: { type: String, default: null, maxlength: 500 },
   },
   { _id: false },

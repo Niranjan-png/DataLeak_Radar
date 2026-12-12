@@ -25,28 +25,29 @@ import {
   PageHeader,
 } from '../components/ui/index.js';
 import { useAuth } from '../context/AuthContext.jsx';
+import { useFindingsSummary } from '../hooks/useFindings.js';
+import { useIncidents } from '../hooks/useIncidents.js';
 import { useOrganizationMembers } from '../hooks/useOrganizations.js';
+import { useScans } from '../hooks/useSourcesAndScans.js';
 import { useSystemHealth } from '../hooks/useSystemHealth.js';
-
-const EMPTY_SEVERITY_SERIES = [
-  { name: 'Critical', count: 0 },
-  { name: 'High', count: 0 },
-  { name: 'Medium', count: 0 },
-  { name: 'Low', count: 0 },
-];
-
-const EMPTY_CATEGORY_SERIES = [
-  { name: 'Credentials', count: 0 },
-  { name: 'PII', count: 0 },
-  { name: 'Financial', count: 0 },
-  { name: 'Confidential', count: 0 },
-];
 
 export function OverviewPage() {
   const { activeOrganization, activeOrganizationId, activeRole, can } = useAuth();
   const healthQuery = useSystemHealth();
   const canReadMembers = can(PERMISSIONS.ORG_MEMBERS_READ);
+  const canReadScans = can(PERMISSIONS.SCANS_READ);
+  const canReadIncidents = can(PERMISSIONS.INCIDENTS_READ);
+  const canReadAnyFindings =
+    can(PERMISSIONS.FINDINGS_READ) || can(PERMISSIONS.FINDINGS_READ_ASSIGNED);
+
   const membersQuery = useOrganizationMembers(activeOrganizationId, canReadMembers);
+  const scansQuery = useScans(activeOrganizationId, { limit: 5 }, canReadScans);
+  const incidentsQuery = useIncidents(activeOrganizationId, { limit: 50 }, canReadIncidents);
+  const findingsSummaryQuery = useFindingsSummary(activeOrganizationId, canReadAnyFindings);
+
+  const openIncidentsCount = (incidentsQuery.data?.incidents ?? []).filter(
+    (inc) => inc.status !== 'RESOLVED' && inc.status !== 'CLOSED',
+  ).length;
 
   const memberCount = canReadMembers
     ? (membersQuery.data?.members?.length ?? '—')
@@ -54,16 +55,54 @@ export function OverviewPage() {
       ? 1
       : 0;
 
+  const summary = findingsSummaryQuery.data?.summary;
+  const recentScans = scansQuery.data?.scans ?? [];
+  const totalScans = scansQuery.data?.scans?.length ?? 0;
+
+  const severitySeries = [
+    { name: 'Critical', count: summary?.bySeverity?.CRITICAL ?? 0 },
+    { name: 'High', count: summary?.bySeverity?.HIGH ?? 0 },
+    { name: 'Medium', count: summary?.bySeverity?.MEDIUM ?? 0 },
+    { name: 'Low', count: summary?.bySeverity?.LOW ?? 0 },
+  ];
+
+  const categorySeries = [
+    { name: 'Credentials', count: summary?.byCategory?.CREDENTIALS ?? 0 },
+    { name: 'PII', count: summary?.byCategory?.PII ?? 0 },
+    { name: 'Financial', count: summary?.byCategory?.FINANCIAL ?? 0 },
+    { name: 'Confidential', count: summary?.byCategory?.CONFIDENTIAL ?? 0 },
+  ];
+
   const health = healthQuery.data;
   const mongoStatus = health?.dependencies?.mongodb?.status ?? 'unknown';
   const redisStatus = health?.dependencies?.redis?.status ?? 'unknown';
 
   const recentScanColumns = [
-    { key: 'id', label: 'Scan ID' },
-    { key: 'source', label: 'Data Source' },
-    { key: 'status', label: 'Status' },
-    { key: 'findings', label: 'Findings' },
-    { key: 'timestamp', label: 'Started' },
+    {
+      key: 'id',
+      label: 'Scan ID',
+      render: (row) => <span className="font-mono text-xs">{row.id.slice(-8)}</span>,
+    },
+    {
+      key: 'sources',
+      label: 'Sources',
+      render: (row) => `${row.stats?.sourcesProcessed ?? 0}/${row.stats?.sourcesTotal ?? 0}`,
+    },
+    {
+      key: 'status',
+      label: 'Status',
+      render: (row) => <Badge value={row.status} />,
+    },
+    {
+      key: 'findings',
+      label: 'Findings',
+      render: (row) => row.stats?.findingsCount ?? 0,
+    },
+    {
+      key: 'timestamp',
+      label: 'Started',
+      render: (row) => new Date(row.createdAt).toLocaleDateString(),
+    },
   ];
 
   const recentEventColumns = [
@@ -107,38 +146,43 @@ export function OverviewPage() {
       <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6">
         <MetricCard
           label="Total Scans"
-          value="0"
-          hint="Activates in Phase 3"
+          value={totalScans}
+          hint="Recent scan jobs"
           icon={ScanSearch}
           toneClass="text-accent-primary"
+          loading={canReadScans && scansQuery.isLoading}
         />
         <MetricCard
           label="Total Findings"
-          value="0"
-          hint="Activates in Phase 4"
+          value={summary?.total ?? 0}
+          hint={activeRole === 'DEVELOPER' ? 'Assigned to you' : 'Organization scope'}
           icon={ShieldAlert}
           toneClass="text-accent-secondary"
+          loading={canReadAnyFindings && findingsSummaryQuery.isLoading}
         />
         <MetricCard
           label="Critical Findings"
-          value="0"
-          hint="No scans executed yet"
+          value={summary?.bySeverity?.CRITICAL ?? 0}
+          hint="Immediate triage priority"
           icon={AlertOctagon}
           toneClass="text-severity-critical"
+          loading={canReadAnyFindings && findingsSummaryQuery.isLoading}
         />
         <MetricCard
           label="High-Risk Findings"
-          value="0"
-          hint="No scans executed yet"
+          value={summary?.bySeverity?.HIGH ?? 0}
+          hint="Elevated exposure"
           icon={ShieldAlert}
           toneClass="text-severity-high"
+          loading={canReadAnyFindings && findingsSummaryQuery.isLoading}
         />
         <MetricCard
           label="Open Incidents"
-          value="0"
-          hint="Activates in Phase 5"
+          value={openIncidentsCount}
+          hint="Active investigation & remediation"
           icon={AlertOctagon}
           toneClass="text-severity-medium"
+          loading={canReadIncidents && incidentsQuery.isLoading}
         />
         <MetricCard
           label="Team Members"
@@ -221,16 +265,13 @@ export function OverviewPage() {
           <CardHeader>
             <div>
               <CardTitle>Findings by Severity</CardTitle>
-              <CardDescription>Zero baseline until detection engine runs</CardDescription>
+              <CardDescription>Redacted findings grouped by severity</CardDescription>
             </div>
           </CardHeader>
           <CardContent>
             <div className="h-44 w-full">
               <ResponsiveContainer width="100%" height="100%">
-                <BarChart
-                  data={EMPTY_SEVERITY_SERIES}
-                  margin={{ top: 8, right: 8, left: -24, bottom: 0 }}
-                >
+                <BarChart data={severitySeries} margin={{ top: 8, right: 8, left: -24, bottom: 0 }}>
                   <CartesianGrid stroke="#26344B" strokeDasharray="3 3" vertical={false} />
                   <XAxis
                     dataKey="name"
@@ -270,10 +311,7 @@ export function OverviewPage() {
           <CardContent>
             <div className="h-44 w-full">
               <ResponsiveContainer width="100%" height="100%">
-                <BarChart
-                  data={EMPTY_CATEGORY_SERIES}
-                  margin={{ top: 8, right: 8, left: -24, bottom: 0 }}
-                >
+                <BarChart data={categorySeries} margin={{ top: 8, right: 8, left: -24, bottom: 0 }}>
                   <CartesianGrid stroke="#26344B" strokeDasharray="3 3" vertical={false} />
                   <XAxis
                     dataKey="name"
@@ -320,10 +358,12 @@ export function OverviewPage() {
           </div>
           <DataTable
             columns={recentScanColumns}
-            rows={[]}
+            rows={recentScans}
+            getRowKey={(row) => row.id}
+            loading={canReadScans && scansQuery.isLoading}
             emptyIcon={ScanSearch}
             emptyTitle="No scan jobs recorded"
-            emptyDescription="Document ingestion and BullMQ scan orchestration activate in Phase 3."
+            emptyDescription="Upload documents in Data Sources and start a scan to inspect progress here."
           />
         </div>
 

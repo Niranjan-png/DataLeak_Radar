@@ -82,6 +82,17 @@ const envSchema = z.object({
   UPLOAD_TEMP_DIR: z.string().trim().min(1).default('./tmp/uploads'),
   MAX_UPLOAD_SIZE_MB: z.coerce.number().int().min(1).max(100).default(25),
   MAX_UNCOMPRESSED_SIZE_MB: z.coerce.number().int().min(1).max(250).default(50),
+  APP_WEB_URL: z.string().trim().url().default('http://localhost:5173'),
+  GITHUB_CLIENT_ID: z.string().trim().optional().default(''),
+  GITHUB_CLIENT_SECRET: z.string().trim().optional().default(''),
+  GITHUB_CALLBACK_URL: z
+    .string()
+    .trim()
+    .optional()
+    .default('http://localhost:4000/api/v1/sources/github/callback'),
+  GITHUB_WEBHOOK_SECRET: z.string().trim().optional().default(''),
+  GITHUB_API_BASE_URL: z.string().trim().url().default('https://api.github.com'),
+  GITHUB_OAUTH_BASE_URL: z.string().trim().url().default('https://github.com'),
   TRUST_PROXY: z
     .enum(['true', 'false'])
     .default('false')

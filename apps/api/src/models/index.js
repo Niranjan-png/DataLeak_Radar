@@ -5,4 +5,8 @@ export * from './membership.model.js';
 export * from './invitation.model.js';
 export * from './audit-log.model.js';
 export * from './data-source.model.js';
+export * from './github-connection.model.js';
 export * from './scan-job.model.js';
+export * from './finding.model.js';
+export * from './detection-rule.model.js';
+export * from './incident.model.js';

@@ -129,6 +129,70 @@ export async function apiRequest(path, options = {}) {
 }
 
 /**
+ * Uploads FormData with real byte-level progress callbacks via XMLHttpRequest.
+ * @param {string} path
+ * @param {FormData} formData
+ * @param {{ onProgress?: (percent: number) => void }} [options]
+ */
+export function apiUploadWithProgress(path, formData, options = {}) {
+  return new Promise((resolve, reject) => {
+    const xhr = new XMLHttpRequest();
+    xhr.open('POST', `${API_BASE_URL}${path}`);
+    xhr.withCredentials = true;
+
+    const token = accessTokenStore?.();
+    const orgId = activeOrganizationIdStore?.();
+    if (token) {
+      xhr.setRequestHeader('Authorization', `Bearer ${token}`);
+    }
+    if (orgId) {
+      xhr.setRequestHeader('X-Organization-Id', orgId);
+    }
+
+    xhr.upload.onprogress = (event) => {
+      if (event.lengthComputable && options.onProgress) {
+        options.onProgress(Math.round((event.loaded / event.total) * 100));
+      }
+    };
+
+    xhr.onload = () => {
+      let payload = null;
+      try {
+        payload = JSON.parse(xhr.responseText);
+      } catch {
+        payload = null;
+      }
+
+      if (xhr.status >= 200 && xhr.status < 300 && payload?.success) {
+        resolve(payload.data);
+        return;
+      }
+
+      reject(
+        new ApiError({
+          status: xhr.status,
+          code: payload?.error?.code ?? 'UPLOAD_ERROR',
+          message: payload?.error?.message ?? 'Upload failed',
+          details: payload?.error?.details ?? [],
+        }),
+      );
+    };
+
+    xhr.onerror = () => {
+      reject(
+        new ApiError({
+          status: 0,
+          code: 'NETWORK_ERROR',
+          message: 'Network error during file upload',
+        }),
+      );
+    };
+
+    xhr.send(formData);
+  });
+}
+
+/**
  * Fetches live API and dependency health status from the backend.
  */
 export async function fetchSystemHealth() {

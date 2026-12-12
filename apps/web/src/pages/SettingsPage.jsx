@@ -5,7 +5,7 @@ import {
   updateOrganizationSchema,
 } from '@dataleak/shared';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { GitBranch, KeyRound, Save, ShieldCheck, User } from 'lucide-react';
+import { GitBranch, KeyRound, Save, ShieldCheck, Unplug, User } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { useOutletContext } from 'react-router-dom';
@@ -28,6 +28,7 @@ import {
 import { useAuth } from '../context/AuthContext.jsx';
 import { useToast } from '../context/ToastContext.jsx';
 import { useOrganizationDetails, useUpdateOrganization } from '../hooks/useOrganizations.js';
+import { useDisconnectGitHub, useGitHubStatus } from '../hooks/useSourcesAndScans.js';
 
 export function SettingsPage() {
   const { user, activeOrganization, activeOrganizationId, activeRole, can, reloadProfile } =
@@ -37,8 +38,13 @@ export function SettingsPage() {
   const [saveError, setSaveError] = useState('');
 
   const canUpdateOrg = can(PERMISSIONS.ORG_UPDATE);
+  const canReadSources = can(PERMISSIONS.SOURCES_READ);
+  const canDeleteSources = can(PERMISSIONS.SOURCES_DELETE);
   const orgQuery = useOrganizationDetails(activeOrganizationId, Boolean(activeOrganizationId));
   const updateOrgMutation = useUpdateOrganization(activeOrganizationId);
+  const githubStatusQuery = useGitHubStatus(activeOrganizationId, canReadSources);
+  const disconnectGitHubMutation = useDisconnectGitHub(activeOrganizationId);
+  const githubStatus = githubStatusQuery.data;
 
   const orgData = orgQuery.data?.organization;
 
@@ -231,26 +237,91 @@ export function SettingsPage() {
           <Card>
             <CardHeader>
               <div className="flex items-center gap-2">
-                <GitBranch className="h-4 w-4 text-ink-secondary" />
+                <GitBranch className="h-4 w-4 text-accent-secondary" />
                 <div>
                   <CardTitle>GitHub Integration</CardTitle>
                   <CardDescription>Repository ingestion &amp; webhook verification</CardDescription>
                 </div>
               </div>
-              <Badge tone="medium">Not Configured</Badge>
+              {githubStatusQuery.isLoading ? (
+                <Badge tone="neutral">Checking</Badge>
+              ) : githubStatus?.connected ? (
+                <Badge tone="low">Connected</Badge>
+              ) : githubStatus?.configured ? (
+                <Badge tone="info">Configured</Badge>
+              ) : (
+                <Badge tone="medium">Not Configured</Badge>
+              )}
             </CardHeader>
-            <CardContent className="space-y-3">
-              <p className="text-xs leading-relaxed text-ink-secondary">
-                GitHub App / OAuth connection, encrypted token storage, least-privilege repository
-                selection, and webhook signature verification are scheduled for Phase 6.
-              </p>
-              <div className="flex items-center gap-2 text-[11px] text-ink-muted">
-                <KeyRound className="h-3.5 w-3.5" />
-                <span>
-                  Required environment keys: <code>GITHUB_CLIENT_ID</code>,{' '}
-                  <code>GITHUB_CLIENT_SECRET</code>, <code>GITHUB_WEBHOOK_SECRET</code>
+            <CardContent className="space-y-3 text-xs">
+              <div className="flex items-center justify-between border-b border-border-subtle pb-2">
+                <span className="text-ink-secondary">OAuth App Credentials</span>
+                <span className="text-ink-primary">
+                  {githubStatus?.configured ? 'Configured' : 'Missing GITHUB_CLIENT_ID/SECRET'}
                 </span>
               </div>
+              <div className="flex items-center justify-between border-b border-border-subtle pb-2">
+                <span className="text-ink-secondary">Webhook HMAC Verification</span>
+                <span className="text-ink-primary">
+                  {githubStatus?.webhookConfigured
+                    ? 'Active (X-Hub-Signature-256)'
+                    : 'Not Configured'}
+                </span>
+              </div>
+              <div className="flex items-center justify-between border-b border-border-subtle pb-2">
+                <span className="text-ink-secondary">OAuth Callback URL</span>
+                <code className="font-mono text-[11px] text-ink-secondary">
+                  {githubStatus?.callbackUrl ??
+                    'http://localhost:4000/api/v1/sources/github/callback'}
+                </code>
+              </div>
+              {githubStatus?.connected ? (
+                <div className="flex items-center justify-between pt-1">
+                  <span className="text-ink-secondary">
+                    Connected as{' '}
+                    <code className="font-mono text-ink-primary">
+                      @{githubStatus.connection?.githubLogin}
+                    </code>{' '}
+                    ({githubStatus.connectedRepositoriesCount} repos)
+                  </span>
+                  {canDeleteSources ? (
+                    <Button
+                      size="sm"
+                      variant="ghost"
+                      loading={disconnectGitHubMutation.isPending}
+                      className="text-ink-secondary hover:text-severity-critical"
+                      onClick={async () => {
+                        try {
+                          await disconnectGitHubMutation.mutateAsync();
+                          pushToast({
+                            variant: 'success',
+                            title: 'GitHub disconnected',
+                            description: 'Encrypted GitHub credential purged from workspace.',
+                          });
+                        } catch (err) {
+                          pushToast({
+                            variant: 'error',
+                            title: 'Disconnect failed',
+                            description: err.message,
+                          });
+                        }
+                      }}
+                    >
+                      <Unplug className="h-3.5 w-3.5" />
+                      Disconnect
+                    </Button>
+                  ) : null}
+                </div>
+              ) : (
+                <div className="flex items-center gap-2 pt-1 text-[11px] text-ink-muted">
+                  <KeyRound className="h-3.5 w-3.5 shrink-0" />
+                  <span>
+                    Configure <code>GITHUB_CLIENT_ID</code>, <code>GITHUB_CLIENT_SECRET</code>, and{' '}
+                    <code>GITHUB_WEBHOOK_SECRET</code> in <code>.env</code>, then connect from Data
+                    Sources.
+                  </span>
+                </div>
+              )}
             </CardContent>
           </Card>
         </div>

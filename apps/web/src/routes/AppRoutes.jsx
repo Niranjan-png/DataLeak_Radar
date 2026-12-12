@@ -7,8 +7,10 @@ import { AuditLogsPage } from '../pages/AuditLogsPage.jsx';
 import { LoginPage } from '../pages/auth/LoginPage.jsx';
 import { RegisterPage } from '../pages/auth/RegisterPage.jsx';
 import { DataSourcesPage } from '../pages/DataSourcesPage.jsx';
+import { FindingDetailPage } from '../pages/FindingDetailPage.jsx';
 import { FindingsPage } from '../pages/FindingsPage.jsx';
 import { IncidentCenterPage } from '../pages/IncidentCenterPage.jsx';
+import { IncidentDetailPage } from '../pages/IncidentDetailPage.jsx';
 import { OverviewPage } from '../pages/OverviewPage.jsx';
 import { ScanCenterPage } from '../pages/ScanCenterPage.jsx';
 import { SettingsPage } from '../pages/SettingsPage.jsx';
@@ -72,7 +74,9 @@ export function AppRoutes() {
           <Route path="/sources" element={<DataSourcesPage />} />
           <Route path="/scans" element={<ScanCenterPage />} />
           <Route path="/findings" element={<FindingsPage />} />
+          <Route path="/findings/:id" element={<FindingDetailPage />} />
           <Route path="/incidents" element={<IncidentCenterPage />} />
+          <Route path="/incidents/:id" element={<IncidentDetailPage />} />
           <Route path="/analytics" element={<AnalyticsPage />} />
           <Route path="/audit-logs" element={<AuditLogsPage />} />
           <Route path="/team" element={<TeamPage />} />

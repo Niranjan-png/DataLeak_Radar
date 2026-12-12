@@ -1,10 +1,7 @@
 import crypto from 'node:crypto';
 import fs from 'node:fs/promises';
 import path from 'node:path';
-import {
-  SUPPORTED_DOCUMENT_EXTENSIONS,
-  SUPPORTED_DOCUMENT_MIME_TYPES,
-} from '@dataleak/shared';
+import { SUPPORTED_DOCUMENT_EXTENSIONS, SUPPORTED_DOCUMENT_MIME_TYPES } from '@dataleak/shared';
 import JSZip from 'jszip';
 import { env } from '../config/env.js';
 import { AppError } from './app-error.js';
@@ -36,13 +33,24 @@ export function assertInsideDir(baseDir, targetPath) {
   return resolvedTarget;
 }
 
+function stripControlChars(input) {
+  let result = '';
+  for (const ch of input) {
+    const code = ch.charCodeAt(0);
+    if (code >= 32 && code !== 127) {
+      result += ch;
+    }
+  }
+  return result;
+}
+
 /**
  * Strips path components and unsafe characters from uploaded filenames.
  * @param {string} rawFilename
  * @returns {string}
  */
 export function sanitizeFilename(rawFilename) {
-  const base = path.basename(String(rawFilename || 'document')).replace(/[\x00-\x1f\x7f]/g, '');
+  const base = stripControlChars(path.basename(String(rawFilename || 'document')));
   const cleaned = base.replace(/[^a-zA-Z0-9._ -]/g, '_').trim();
   if (!cleaned || cleaned === '.' || cleaned === '..') {
     return 'document';
@@ -99,11 +107,7 @@ async function validateZipOfficeArchive(buffer, extension, maxUncompressedBytes)
 
   let totalUncompressed = 0;
   for (const entry of entries) {
-    if (
-      entry.name.includes('..') ||
-      entry.name.startsWith('/') ||
-      entry.name.startsWith('\\')
-    ) {
+    if (entry.name.includes('..') || entry.name.startsWith('/') || entry.name.startsWith('\\')) {
       throw AppError.badRequest('Archive contains unsafe path traversal entries');
     }
 
@@ -128,7 +132,9 @@ async function validateZipOfficeArchive(buffer, extension, maxUncompressedBytes)
 
   const compressionRatio = buffer.length > 0 ? totalUncompressed / buffer.length : 0;
   if (compressionRatio > MAX_ZIP_COMPRESSION_RATIO) {
-    throw AppError.badRequest('Archive compression ratio exceeds safe threshold (potential archive bomb)');
+    throw AppError.badRequest(
+      'Archive compression ratio exceeds safe threshold (potential archive bomb)',
+    );
   }
 
   if (extension === '.docx' && !zip.file('word/document.xml')) {
@@ -191,7 +197,10 @@ export async function validateUploadedFile({
     );
   }
 
-  const normalizedMime = String(mimeType || '').split(';')[0].trim().toLowerCase();
+  const normalizedMime = String(mimeType || '')
+    .split(';')[0]
+    .trim()
+    .toLowerCase();
   const allowedMimes = SUPPORTED_DOCUMENT_MIME_TYPES[extension] ?? [];
   if (normalizedMime && !allowedMimes.includes(normalizedMime)) {
     throw AppError.badRequest(
@@ -236,12 +245,7 @@ export async function ensureUploadDirectories(organizationId) {
   return { baseDir, orgDir };
 }
 
-export async function persistValidatedUpload({
-  stagingPath,
-  organizationId,
-  sourceId,
-  extension,
-}) {
+export async function persistValidatedUpload({ stagingPath, organizationId, sourceId, extension }) {
   const { baseDir, orgDir } = await ensureUploadDirectories(organizationId);
   const destinationPath = assertInsideDir(
     baseDir,
