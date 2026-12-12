@@ -10,7 +10,7 @@ export default [
   },
   js.configs.recommended,
   {
-    files: ['packages/shared/**/*.js', 'apps/api/**/*.js'],
+    files: ['packages/shared/**/*.js', 'apps/api/**/*.js', 'apps/worker/**/*.js'],
     languageOptions: {
       ecmaVersion: 2024,
       sourceType: 'module',

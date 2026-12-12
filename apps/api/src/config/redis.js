@@ -49,6 +49,14 @@ export function getRedisClient(redisUrl = env.REDIS_URL) {
   return client;
 }
 
+export function createRedisConnection(redisUrl = env.REDIS_URL) {
+  const client = new Redis(redisUrl, buildRedisOptions(redisUrl));
+  client.on('error', (err) => {
+    logger.warn({ err }, 'Redis auxiliary connection error');
+  });
+  return client;
+}
+
 export async function connectRedis(redisUrl = env.REDIS_URL) {
   const client = getRedisClient(redisUrl);
   if (client.status === 'wait') {

@@ -1,4 +1,9 @@
-import { ORG_ROLES, PERMISSIONS, ROLE_PERMISSIONS, updateOrganizationSchema } from '@dataleak/shared';
+import {
+  ORG_ROLES,
+  PERMISSIONS,
+  ROLE_PERMISSIONS,
+  updateOrganizationSchema,
+} from '@dataleak/shared';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { GitBranch, KeyRound, Save, ShieldCheck, User } from 'lucide-react';
 import { useEffect, useState } from 'react';
@@ -95,9 +100,7 @@ export function SettingsPage() {
           <CardHeader>
             <div>
               <CardTitle>Organization Profile</CardTitle>
-              <CardDescription>
-                Tenant metadata and governance identity
-              </CardDescription>
+              <CardDescription>Tenant metadata and governance identity</CardDescription>
             </div>
             {activeRole ? <Badge value={activeRole} /> : null}
           </CardHeader>
@@ -268,10 +271,7 @@ export function SettingsPage() {
         </CardHeader>
         <CardContent className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
           {ORG_ROLES.map((role) => (
-            <div
-              key={role}
-              className="rounded-md border border-border-subtle bg-canvas/50 p-3.5"
-            >
+            <div key={role} className="rounded-md border border-border-subtle bg-canvas/50 p-3.5">
               <div className="mb-2 flex items-center justify-between">
                 <Badge value={role} />
                 <span className="text-[11px] tabular-nums text-ink-muted">

@@ -1,12 +1,7 @@
 import { INCIDENT_STATUSES } from '@dataleak/shared';
 import { FileWarning, Plus, Search } from 'lucide-react';
 import { useState } from 'react';
-import {
-  Button,
-  DataTable,
-  Input,
-  PageHeader,
-} from '../components/ui/index.js';
+import { Button, DataTable, Input, PageHeader } from '../components/ui/index.js';
 import { useAuth } from '../context/AuthContext.jsx';
 
 export function IncidentCenterPage() {

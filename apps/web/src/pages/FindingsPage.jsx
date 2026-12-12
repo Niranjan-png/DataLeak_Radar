@@ -49,7 +49,8 @@ export function FindingsPage() {
 
       <AlertBanner variant="info" title="Redacted Evidence & HMAC Correlation Guarantee">
         Raw secrets are never exposed in Findings Explorer or persisted in ordinary records.
-        Correlation uses server-side keyed HMAC fingerprints, and classifications strictly distinguish{' '}
+        Correlation uses server-side keyed HMAC fingerprints, and classifications strictly
+        distinguish{' '}
         <span className="font-mono text-[11px] text-ink-primary">
           {EXPOSURE_CLASSIFICATIONS.join(' / ')}
         </span>

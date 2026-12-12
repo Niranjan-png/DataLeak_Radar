@@ -1,13 +1,7 @@
 import { AUDIT_ACTIONS } from '@dataleak/shared';
 import { ScrollText, Search } from 'lucide-react';
 import { useState } from 'react';
-import {
-  AlertBanner,
-  DataTable,
-  Input,
-  PageHeader,
-  Select,
-} from '../components/ui/index.js';
+import { AlertBanner, DataTable, Input, PageHeader, Select } from '../components/ui/index.js';
 import { useAuth } from '../context/AuthContext.jsx';
 
 export function AuditLogsPage() {

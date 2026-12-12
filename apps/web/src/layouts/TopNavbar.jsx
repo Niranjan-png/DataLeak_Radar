@@ -62,9 +62,7 @@ export function TopNavbar({ onOpenMobileMenu, onOpenCreateOrg, onOpenAcceptInvit
       return ALL_NAV_ITEMS;
     }
     return ALL_NAV_ITEMS.filter(
-      (item) =>
-        item.label.toLowerCase().includes(q) ||
-        item.keywords.some((kw) => kw.includes(q)),
+      (item) => item.label.toLowerCase().includes(q) || item.keywords.some((kw) => kw.includes(q)),
     );
   }, [searchQuery]);
 
@@ -282,14 +280,16 @@ export function TopNavbar({ onOpenMobileMenu, onOpenCreateOrg, onOpenAcceptInvit
               <div className="py-4 text-center">
                 <p className="text-xs font-medium text-ink-primary">No security alerts yet</p>
                 <p className="mt-1 text-[11px] leading-relaxed text-ink-secondary">
-                  Real-time scan, critical finding, and incident notifications connect in Phase 7 via
-                  Socket.IO.
+                  Real-time scan, critical finding, and incident notifications connect in Phase 7
+                  via Socket.IO.
                 </p>
               </div>
               {health ? (
                 <div className="border-t border-border-subtle pt-2.5 text-[11px] text-ink-secondary">
-                  MongoDB: <span className="text-ink-primary">{health.dependencies?.mongodb?.status}</span>{' '}
-                  &bull; Redis: <span className="text-ink-primary">{health.dependencies?.redis?.status}</span>
+                  MongoDB:{' '}
+                  <span className="text-ink-primary">{health.dependencies?.mongodb?.status}</span>{' '}
+                  &bull; Redis:{' '}
+                  <span className="text-ink-primary">{health.dependencies?.redis?.status}</span>
                 </div>
               ) : null}
             </div>

@@ -3,7 +3,15 @@ import { X } from 'lucide-react';
 import { cn } from '../../utils/cn.js';
 import { Button } from './Button.jsx';
 
-export function Modal({ open, onClose, title, description, children, footer, maxWidth = 'max-w-lg' }) {
+export function Modal({
+  open,
+  onClose,
+  title,
+  description,
+  children,
+  footer,
+  maxWidth = 'max-w-lg',
+}) {
   useEffect(() => {
     if (!open) {
       return undefined;
@@ -46,9 +54,7 @@ export function Modal({ open, onClose, title, description, children, footer, max
             <h2 id="modal-title" className="text-sm font-semibold text-ink-primary">
               {title}
             </h2>
-            {description ? (
-              <p className="mt-1 text-xs text-ink-secondary">{description}</p>
-            ) : null}
+            {description ? <p className="mt-1 text-xs text-ink-secondary">{description}</p> : null}
           </div>
           <button
             type="button"

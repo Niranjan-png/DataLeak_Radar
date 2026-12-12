@@ -1,14 +1,7 @@
 import { SCAN_STATUSES } from '@dataleak/shared';
 import { Activity, Play, ScanSearch } from 'lucide-react';
 import { useState } from 'react';
-import {
-  Badge,
-  Button,
-  Card,
-  CardContent,
-  DataTable,
-  PageHeader,
-} from '../components/ui/index.js';
+import { Badge, Button, Card, CardContent, DataTable, PageHeader } from '../components/ui/index.js';
 import { useAuth } from '../context/AuthContext.jsx';
 import { useSystemHealth } from '../hooks/useSystemHealth.js';
 
@@ -39,11 +32,7 @@ export function ScanCenterPage() {
         title="Scan Center"
         description="Asynchronous sensitive-data scanning jobs powered by BullMQ, Redis, and Socket.IO progress streams."
         actions={
-          <Button
-            size="sm"
-            disabled
-            title="Scan execution activates with BullMQ worker in Phase 3"
-          >
+          <Button size="sm" disabled title="Scan execution activates with BullMQ worker in Phase 3">
             <Play className="h-3.5 w-3.5" />
             Start New Scan (Phase 3)
           </Button>
@@ -55,9 +44,12 @@ export function ScanCenterPage() {
           <div className="flex items-center gap-3 text-xs">
             <Activity className="h-4 w-4 text-accent-primary" />
             <div>
-              <p className="font-medium text-ink-primary">Redis Queue &amp; Worker Infrastructure</p>
+              <p className="font-medium text-ink-primary">
+                Redis Queue &amp; Worker Infrastructure
+              </p>
               <p className="text-ink-secondary">
-                Dedicated worker orchestration &amp; Socket.IO job progress updates activate in Phase 3.
+                Dedicated worker orchestration &amp; Socket.IO job progress updates activate in
+                Phase 3.
               </p>
             </div>
           </div>

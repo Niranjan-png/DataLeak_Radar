@@ -27,10 +27,7 @@ export function DataTable({
 
   return (
     <div
-      className={cn(
-        'overflow-x-auto rounded-md border border-border-subtle bg-surface',
-        className,
-      )}
+      className={cn('overflow-x-auto rounded-md border border-border-subtle bg-surface', className)}
     >
       <table className="w-full border-collapse text-left text-sm">
         <thead>

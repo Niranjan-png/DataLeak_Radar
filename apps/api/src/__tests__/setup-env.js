@@ -20,4 +20,7 @@ process.env.RATE_LIMIT_WINDOW_MS = '900000';
 process.env.RATE_LIMIT_MAX = '1000';
 process.env.AUTH_RATE_LIMIT_MAX = '1000';
 process.env.INVITATION_TTL_HOURS = '72';
+process.env.UPLOAD_TEMP_DIR = './tmp/test-uploads';
+process.env.MAX_UPLOAD_SIZE_MB = '5';
+process.env.MAX_UNCOMPRESSED_SIZE_MB = '10';
 process.env.TRUST_PROXY = 'false';

@@ -65,12 +65,7 @@ export function CreateOrganizationModal({ open, onClose }) {
           <Button variant="secondary" size="sm" onClick={handleClose} disabled={isSubmitting}>
             Cancel
           </Button>
-          <Button
-            type="submit"
-            form="create-org-form"
-            size="sm"
-            loading={isSubmitting}
-          >
+          <Button type="submit" form="create-org-form" size="sm" loading={isSubmitting}>
             <Building2 className="h-3.5 w-3.5" />
             Create Organization
           </Button>
@@ -178,12 +173,7 @@ export function AcceptInvitationModal({ open, onClose }) {
           <Button variant="secondary" size="sm" onClick={handleClose} disabled={isSubmitting}>
             Cancel
           </Button>
-          <Button
-            type="submit"
-            form="accept-invite-form"
-            size="sm"
-            loading={isSubmitting}
-          >
+          <Button type="submit" form="accept-invite-form" size="sm" loading={isSubmitting}>
             <KeyRound className="h-3.5 w-3.5" />
             Join Organization
           </Button>
@@ -196,7 +186,12 @@ export function AcceptInvitationModal({ open, onClose }) {
         </AlertBanner>
       ) : null}
 
-      <form id="accept-invite-form" onSubmit={handleSubmit(onSubmit)} className="space-y-4" noValidate>
+      <form
+        id="accept-invite-form"
+        onSubmit={handleSubmit(onSubmit)}
+        className="space-y-4"
+        noValidate
+      >
         <FormField
           label="Invitation Token"
           htmlFor="invite-token-input"

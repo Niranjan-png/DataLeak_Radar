@@ -52,11 +52,7 @@ export function DataSourcesPage() {
               <GitBranch className="h-3.5 w-3.5" />
               Connect GitHub (Phase 6)
             </Button>
-            <Button
-              size="sm"
-              disabled
-              title="Document ingestion pipeline activates in Phase 3"
-            >
+            <Button size="sm" disabled title="Document ingestion pipeline activates in Phase 3">
               <Upload className="h-3.5 w-3.5" />
               Upload Document (Phase 3)
             </Button>
@@ -107,7 +103,10 @@ export function DataSourcesPage() {
               GitHub OAuth connection, repository selection, file/line attribution, encrypted token
               storage, and webhook signature verification activate in Phase 6.
             </p>
-            <Link to="/settings" className="inline-block text-xs font-medium text-accent-primary hover:underline">
+            <Link
+              to="/settings"
+              className="inline-block text-xs font-medium text-accent-primary hover:underline"
+            >
               Review Integration Configuration &rarr;
             </Link>
           </CardContent>

@@ -10,15 +10,7 @@ import {
   Users,
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
-import {
-  Bar,
-  BarChart,
-  CartesianGrid,
-  ResponsiveContainer,
-  Tooltip,
-  XAxis,
-  YAxis,
-} from 'recharts';
+import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import {
   AlertBanner,
   Badge,
@@ -152,9 +144,7 @@ export function OverviewPage() {
           label="Team Members"
           value={memberCount}
           hint={
-            activeOrganization
-              ? `Active role: ${activeRole}`
-              : 'Create or join an organization'
+            activeOrganization ? `Active role: ${activeRole}` : 'Create or join an organization'
           }
           icon={Users}
           toneClass="text-severity-low"
@@ -163,13 +153,10 @@ export function OverviewPage() {
       </section>
 
       {/* Exposure Principle Banner */}
-      <AlertBanner
-        variant="info"
-        title="Exposure Classification Model"
-      >
+      <AlertBanner variant="info" title="Exposure Classification Model">
         <p>
-          Sensitive data detection does not automatically confirm a breach. Findings progress strictly
-          through:{' '}
+          Sensitive data detection does not automatically confirm a breach. Findings progress
+          strictly through:{' '}
           <span className="font-mono text-[11px] text-ink-primary">
             {EXPOSURE_CLASSIFICATIONS.join(' → ')}
           </span>
@@ -240,10 +227,24 @@ export function OverviewPage() {
           <CardContent>
             <div className="h-44 w-full">
               <ResponsiveContainer width="100%" height="100%">
-                <BarChart data={EMPTY_SEVERITY_SERIES} margin={{ top: 8, right: 8, left: -24, bottom: 0 }}>
+                <BarChart
+                  data={EMPTY_SEVERITY_SERIES}
+                  margin={{ top: 8, right: 8, left: -24, bottom: 0 }}
+                >
                   <CartesianGrid stroke="#26344B" strokeDasharray="3 3" vertical={false} />
-                  <XAxis dataKey="name" tick={{ fill: '#94A3B8', fontSize: 11 }} axisLine={false} tickLine={false} />
-                  <YAxis allowDecimals={false} tick={{ fill: '#94A3B8', fontSize: 11 }} axisLine={false} tickLine={false} domain={[0, 4]} />
+                  <XAxis
+                    dataKey="name"
+                    tick={{ fill: '#94A3B8', fontSize: 11 }}
+                    axisLine={false}
+                    tickLine={false}
+                  />
+                  <YAxis
+                    allowDecimals={false}
+                    tick={{ fill: '#94A3B8', fontSize: 11 }}
+                    axisLine={false}
+                    tickLine={false}
+                    domain={[0, 4]}
+                  />
                   <Tooltip
                     contentStyle={{
                       backgroundColor: '#121C30',
@@ -269,10 +270,24 @@ export function OverviewPage() {
           <CardContent>
             <div className="h-44 w-full">
               <ResponsiveContainer width="100%" height="100%">
-                <BarChart data={EMPTY_CATEGORY_SERIES} margin={{ top: 8, right: 8, left: -24, bottom: 0 }}>
+                <BarChart
+                  data={EMPTY_CATEGORY_SERIES}
+                  margin={{ top: 8, right: 8, left: -24, bottom: 0 }}
+                >
                   <CartesianGrid stroke="#26344B" strokeDasharray="3 3" vertical={false} />
-                  <XAxis dataKey="name" tick={{ fill: '#94A3B8', fontSize: 11 }} axisLine={false} tickLine={false} />
-                  <YAxis allowDecimals={false} tick={{ fill: '#94A3B8', fontSize: 11 }} axisLine={false} tickLine={false} domain={[0, 4]} />
+                  <XAxis
+                    dataKey="name"
+                    tick={{ fill: '#94A3B8', fontSize: 11 }}
+                    axisLine={false}
+                    tickLine={false}
+                  />
+                  <YAxis
+                    allowDecimals={false}
+                    tick={{ fill: '#94A3B8', fontSize: 11 }}
+                    axisLine={false}
+                    tickLine={false}
+                    domain={[0, 4]}
+                  />
                   <Tooltip
                     contentStyle={{
                       backgroundColor: '#121C30',
@@ -320,7 +335,10 @@ export function OverviewPage() {
                 Remediation progress: <span className="text-ink-primary">0% (0 resolved)</span>
               </p>
             </div>
-            <Link to="/findings" className="text-xs font-medium text-accent-primary hover:underline">
+            <Link
+              to="/findings"
+              className="text-xs font-medium text-accent-primary hover:underline"
+            >
               Explore Findings
             </Link>
           </div>

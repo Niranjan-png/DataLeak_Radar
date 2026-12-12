@@ -79,6 +79,9 @@ const envSchema = z.object({
   RATE_LIMIT_MAX: z.coerce.number().int().min(1).default(100),
   AUTH_RATE_LIMIT_MAX: z.coerce.number().int().min(1).default(20),
   INVITATION_TTL_HOURS: z.coerce.number().int().min(1).max(720).default(72),
+  UPLOAD_TEMP_DIR: z.string().trim().min(1).default('./tmp/uploads'),
+  MAX_UPLOAD_SIZE_MB: z.coerce.number().int().min(1).max(100).default(25),
+  MAX_UNCOMPRESSED_SIZE_MB: z.coerce.number().int().min(1).max(250).default(50),
   TRUST_PROXY: z
     .enum(['true', 'false'])
     .default('false')

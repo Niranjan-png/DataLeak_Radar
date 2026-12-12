@@ -140,18 +140,18 @@ export function Sidebar({ collapsed, onToggleCollapse, mobileOpen, onCloseMobile
           aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
           className="absolute -right-3 top-16 flex h-6 w-6 items-center justify-center rounded-full border border-border-subtle bg-surface text-ink-secondary hover:bg-elevated hover:text-ink-primary"
         >
-          {collapsed ? <ChevronRight className="h-3.5 w-3.5" /> : <ChevronLeft className="h-3.5 w-3.5" />}
+          {collapsed ? (
+            <ChevronRight className="h-3.5 w-3.5" />
+          ) : (
+            <ChevronLeft className="h-3.5 w-3.5" />
+          )}
         </button>
       </aside>
 
       {/* Mobile & Tablet Drawer */}
       {mobileOpen ? (
         <div className="fixed inset-0 z-50 flex lg:hidden">
-          <div
-            className="fixed inset-0 bg-black/60"
-            onClick={onCloseMobile}
-            aria-hidden="true"
-          />
+          <div className="fixed inset-0 bg-black/60" onClick={onCloseMobile} aria-hidden="true" />
           <aside className="relative z-10 flex w-64 flex-col border-r border-border-subtle bg-sidebar">
             <button
               type="button"

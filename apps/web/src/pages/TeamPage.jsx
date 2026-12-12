@@ -405,19 +405,15 @@ export function TeamPage() {
                 {copiedToken ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
                 {copiedToken ? 'Copied' : 'Copy Token'}
               </Button>
-              <Button
-                size="sm"
-                variant="ghost"
-                onClick={() => setIssuedTokenInfo(null)}
-              >
+              <Button size="sm" variant="ghost" onClick={() => setIssuedTokenInfo(null)}>
                 Dismiss
               </Button>
             </div>
           }
         >
           <p>
-            Share this token securely with the recipient. Only its HMAC hash is persisted in MongoDB,
-            so it cannot be retrieved again after dismissal:
+            Share this token securely with the recipient. Only its HMAC hash is persisted in
+            MongoDB, so it cannot be retrieved again after dismissal:
           </p>
           <code className="mt-1.5 block break-all rounded border border-border-subtle bg-canvas px-2.5 py-1.5 font-mono text-[11px] text-ink-primary">
             {issuedTokenInfo.token}
@@ -426,10 +422,7 @@ export function TeamPage() {
       ) : null}
 
       {!canReadMembers ? (
-        <AlertBanner
-          variant="info"
-          title={`Restricted roster view (Active role: ${activeRole})`}
-        >
+        <AlertBanner variant="info" title={`Restricted roster view (Active role: ${activeRole})`}>
           Viewing the full organization member directory and issuing invitations requires{' '}
           <code>ANALYST</code> or <code>ADMIN</code> permissions enforced by the backend RBAC layer.
         </AlertBanner>

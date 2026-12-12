@@ -13,22 +13,22 @@ DataLeak Radar follows an intentionally restrained dark enterprise security cons
 
 ## 2. Colour Tokens
 
-| Token | Hex | Usage |
-| --- | --- | --- |
-| `canvas` | `#0B1020` | Application shell background |
-| `sidebar` | `#0E1527` | Left navigation sidebar and sticky top bar |
-| `surface` | `#121C30` | Cards, panels, tables, form containers |
-| `elevated` | `#18243A` | Hover rows, dropdown menus, modals, active nav items |
-| `accent.primary` | `#4F8CFF` | Primary buttons, focus rings, active indicators |
-| `accent.secondary` | `#38BDF8` | Telemetry highlights, secondary chart series |
-| `ink.primary` | `#E8EDF5` | Headings, table cell values, primary labels |
-| `ink.secondary` | `#94A3B8` | Metadata, secondary labels, helper copy |
-| `ink.muted` | `#64748B` | Placeholders, disabled text, empty dividers |
-| `border.subtle` | `#26344B` | Card, table, input, and layout dividers |
+| Token               | Hex       | Usage                                                  |
+| ------------------- | --------- | ------------------------------------------------------ |
+| `canvas`            | `#0B1020` | Application shell background                           |
+| `sidebar`           | `#0E1527` | Left navigation sidebar and sticky top bar             |
+| `surface`           | `#121C30` | Cards, panels, tables, form containers                 |
+| `elevated`          | `#18243A` | Hover rows, dropdown menus, modals, active nav items   |
+| `accent.primary`    | `#4F8CFF` | Primary buttons, focus rings, active indicators        |
+| `accent.secondary`  | `#38BDF8` | Telemetry highlights, secondary chart series           |
+| `ink.primary`       | `#E8EDF5` | Headings, table cell values, primary labels            |
+| `ink.secondary`     | `#94A3B8` | Metadata, secondary labels, helper copy                |
+| `ink.muted`         | `#64748B` | Placeholders, disabled text, empty dividers            |
+| `border.subtle`     | `#26344B` | Card, table, input, and layout dividers                |
 | `severity.critical` | `#EF4444` | Critical findings, destructive actions, offline errors |
-| `severity.high` | `#F97316` | High-risk findings, degraded states |
-| `severity.medium` | `#EAB308` | Medium-risk findings, pending warnings |
-| `severity.low` | `#22C55E` | Low-risk findings, healthy/verified states |
+| `severity.high`     | `#F97316` | High-risk findings, degraded states                    |
+| `severity.medium`   | `#EAB308` | Medium-risk findings, pending warnings                 |
+| `severity.low`      | `#22C55E` | Low-risk findings, healthy/verified states             |
 
 ---
 

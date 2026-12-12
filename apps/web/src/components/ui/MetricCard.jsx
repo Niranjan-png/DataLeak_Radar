@@ -1,7 +1,14 @@
 import { cn } from '../../utils/cn.js';
 import { Skeleton } from './Skeleton.jsx';
 
-export function MetricCard({ label, value, hint, icon: Icon, toneClass = 'text-accent-primary', loading = false }) {
+export function MetricCard({
+  label,
+  value,
+  hint,
+  icon: Icon,
+  toneClass = 'text-accent-primary',
+  loading = false,
+}) {
   return (
     <div className="rounded-md border border-border-subtle bg-surface px-4 py-3.5">
       <div className="flex items-center justify-between gap-2">

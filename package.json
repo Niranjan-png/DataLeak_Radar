@@ -11,6 +11,7 @@
   "scripts": {
     "dev:api": "pnpm --filter @dataleak/api dev",
     "dev:web": "pnpm --filter @dataleak/web dev",
+    "dev:worker": "pnpm --filter @dataleak/worker dev",
     "build": "pnpm --filter @dataleak/web build",
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
@@ -19,6 +20,7 @@
     "test": "pnpm -r test",
     "test:shared": "pnpm --filter @dataleak/shared test",
     "test:api": "pnpm --filter @dataleak/api test",
+    "test:worker": "pnpm --filter @dataleak/worker test",
     "test:web": "pnpm --filter @dataleak/web test"
   },
   "devDependencies": {

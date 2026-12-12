@@ -5,10 +5,7 @@ export function FormField({ label, htmlFor, error, hint, required = false, child
   return (
     <div className={cn('space-y-1.5', className)}>
       {label ? (
-        <label
-          htmlFor={htmlFor}
-          className="block text-xs font-medium text-ink-secondary"
-        >
+        <label htmlFor={htmlFor} className="block text-xs font-medium text-ink-secondary">
           {label}
           {required ? <span className="ml-0.5 text-severity-critical">*</span> : null}
         </label>

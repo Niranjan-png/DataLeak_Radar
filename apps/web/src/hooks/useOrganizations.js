@@ -71,7 +71,8 @@ export function useRevokeInvitation(organizationId) {
 export function useUpdateMemberRole(organizationId) {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: ({ memberId, role }) => updateOrganizationMemberRole(organizationId, memberId, role),
+    mutationFn: ({ memberId, role }) =>
+      updateOrganizationMemberRole(organizationId, memberId, role),
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: ['organization-members', organizationId] });
     },

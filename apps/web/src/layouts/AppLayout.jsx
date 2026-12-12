@@ -46,11 +46,7 @@ export function AppLayout() {
                       <Building2 className="h-3.5 w-3.5" />
                       Create Organization
                     </Button>
-                    <Button
-                      size="sm"
-                      variant="secondary"
-                      onClick={() => setAcceptInviteOpen(true)}
-                    >
+                    <Button size="sm" variant="secondary" onClick={() => setAcceptInviteOpen(true)}>
                       <KeyRound className="h-3.5 w-3.5" />
                       Accept Invite
                     </Button>

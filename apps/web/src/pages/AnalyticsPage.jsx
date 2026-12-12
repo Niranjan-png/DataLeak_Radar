@@ -52,7 +52,8 @@ export function AnalyticsPage() {
 
       <AlertBanner variant="info" title="Live Database Aggregation Boundary">
         Dashboard statistics are never hardcoded. All analytics series remain at zero baseline until
-        MongoDB aggregation pipelines (`/api/v1/analytics/*`) and scan records are enabled in Phase 7.
+        MongoDB aggregation pipelines (`/api/v1/analytics/*`) and scan records are enabled in Phase
+        7.
       </AlertBanner>
 
       <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
@@ -91,10 +92,24 @@ export function AnalyticsPage() {
           <CardContent>
             <div className="h-64 w-full">
               <ResponsiveContainer width="100%" height="100%">
-                <AreaChart data={EMPTY_TREND_SERIES} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
+                <AreaChart
+                  data={EMPTY_TREND_SERIES}
+                  margin={{ top: 10, right: 10, left: -20, bottom: 0 }}
+                >
                   <CartesianGrid stroke="#26344B" strokeDasharray="3 3" vertical={false} />
-                  <XAxis dataKey="label" tick={{ fill: '#94A3B8', fontSize: 11 }} axisLine={false} tickLine={false} />
-                  <YAxis allowDecimals={false} tick={{ fill: '#94A3B8', fontSize: 11 }} axisLine={false} tickLine={false} domain={[0, 4]} />
+                  <XAxis
+                    dataKey="label"
+                    tick={{ fill: '#94A3B8', fontSize: 11 }}
+                    axisLine={false}
+                    tickLine={false}
+                  />
+                  <YAxis
+                    allowDecimals={false}
+                    tick={{ fill: '#94A3B8', fontSize: 11 }}
+                    axisLine={false}
+                    tickLine={false}
+                    domain={[0, 4]}
+                  />
                   <Tooltip
                     contentStyle={{
                       backgroundColor: '#121C30',
@@ -103,8 +118,20 @@ export function AnalyticsPage() {
                       fontSize: '12px',
                     }}
                   />
-                  <Area type="monotone" dataKey="findings" stroke="#4F8CFF" fill="#4F8CFF" fillOpacity={0.15} />
-                  <Area type="monotone" dataKey="resolved" stroke="#22C55E" fill="#22C55E" fillOpacity={0.12} />
+                  <Area
+                    type="monotone"
+                    dataKey="findings"
+                    stroke="#4F8CFF"
+                    fill="#4F8CFF"
+                    fillOpacity={0.15}
+                  />
+                  <Area
+                    type="monotone"
+                    dataKey="resolved"
+                    stroke="#22C55E"
+                    fill="#22C55E"
+                    fillOpacity={0.12}
+                  />
                 </AreaChart>
               </ResponsiveContainer>
             </div>
@@ -121,10 +148,24 @@ export function AnalyticsPage() {
           <CardContent>
             <div className="h-64 w-full">
               <ResponsiveContainer width="100%" height="100%">
-                <BarChart data={EMPTY_SEVERITY_SERIES} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
+                <BarChart
+                  data={EMPTY_SEVERITY_SERIES}
+                  margin={{ top: 10, right: 10, left: -20, bottom: 0 }}
+                >
                   <CartesianGrid stroke="#26344B" strokeDasharray="3 3" vertical={false} />
-                  <XAxis dataKey="severity" tick={{ fill: '#94A3B8', fontSize: 11 }} axisLine={false} tickLine={false} />
-                  <YAxis allowDecimals={false} tick={{ fill: '#94A3B8', fontSize: 11 }} axisLine={false} tickLine={false} domain={[0, 4]} />
+                  <XAxis
+                    dataKey="severity"
+                    tick={{ fill: '#94A3B8', fontSize: 11 }}
+                    axisLine={false}
+                    tickLine={false}
+                  />
+                  <YAxis
+                    allowDecimals={false}
+                    tick={{ fill: '#94A3B8', fontSize: 11 }}
+                    axisLine={false}
+                    tickLine={false}
+                    domain={[0, 4]}
+                  />
                   <Tooltip
                     contentStyle={{
                       backgroundColor: '#121C30',
