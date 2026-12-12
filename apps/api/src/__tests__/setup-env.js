@@ -1,0 +1,23 @@
+process.env.NODE_ENV = 'test';
+process.env.PORT = '4001';
+process.env.APP_NAME = 'DataLeak Radar Test';
+process.env.API_PREFIX = '/api/v1';
+process.env.LOG_LEVEL = 'silent';
+process.env.CORS_ORIGINS = 'http://localhost:5173';
+process.env.MONGODB_URI = 'mongodb://127.0.0.1:27017/dataleak_radar_test';
+process.env.REDIS_URL = 'redis://127.0.0.1:6379';
+process.env.JWT_ACCESS_SECRET = 'test-jwt-access-secret-minimum-32-characters-long-1234';
+process.env.JWT_ACCESS_TTL = '15m';
+process.env.REFRESH_TOKEN_TTL_DAYS = '7';
+process.env.REFRESH_TOKEN_HMAC_SECRET = 'test-refresh-hmac-secret-minimum-32-characters-long-12';
+process.env.COOKIE_SECRET = 'test-cookie-secret-minimum-32-characters-long-123456';
+process.env.COOKIE_SECURE = 'false';
+process.env.COOKIE_SAME_SITE = 'lax';
+process.env.HMAC_KEY = 'test-finding-hmac-key-minimum-32-characters-long-123';
+process.env.ENCRYPTION_MASTER_KEY =
+  '0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef';
+process.env.RATE_LIMIT_WINDOW_MS = '900000';
+process.env.RATE_LIMIT_MAX = '1000';
+process.env.AUTH_RATE_LIMIT_MAX = '1000';
+process.env.INVITATION_TTL_HOURS = '72';
+process.env.TRUST_PROXY = 'false';
