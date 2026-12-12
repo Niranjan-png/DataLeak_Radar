@@ -42,6 +42,7 @@ describe('Phase 6 UI: GitHub Integration & Repository Selection', () => {
   });
 
   it('honestly displays unconfigured state on Data Sources when GitHub OAuth env vars are unset', async () => {
+    document.cookie = 'dlr_csrf_token=csrf-test-token; path=/';
     window.history.pushState({}, '', '/sources');
 
     vi.spyOn(globalThis, 'fetch').mockImplementation(async (url) => {

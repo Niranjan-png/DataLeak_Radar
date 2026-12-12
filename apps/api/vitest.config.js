@@ -4,6 +4,7 @@ export default defineConfig({
   test: {
     environment: 'node',
     globals: false,
+    fileParallelism: false,
     testTimeout: 30000,
     hookTimeout: 60000,
     setupFiles: ['./src/__tests__/setup-env.js'],

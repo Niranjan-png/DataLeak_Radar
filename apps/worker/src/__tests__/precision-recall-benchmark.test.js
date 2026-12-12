@@ -80,8 +80,16 @@ describe('Phase 8 Benchmark: Synthetic Labeled Dataset Precision & Recall', () =
       { id: 'NEG-NOREPLY', text: 'notifications=noreply@example.com', expected: false },
       { id: 'NEG-TESTEMAIL', text: 'qa_alias=test@test.com', expected: false },
       { id: 'NEG-DATE', text: 'release_tag=2026-12-13-rc1', expected: false },
-      { id: 'NEG-URL', text: 'docs_url=https://docs.meridian.example/getting-started', expected: false },
-      { id: 'NEG-LOG', text: 'HTTP GET /api/v1/health completed in 4ms with status 200', expected: false },
+      {
+        id: 'NEG-URL',
+        text: 'docs_url=https://docs.meridian.example/getting-started',
+        expected: false,
+      },
+      {
+        id: 'NEG-LOG',
+        text: 'HTTP GET /api/v1/health completed in 4ms with status 200',
+        expected: false,
+      },
     ];
 
     let tp = 0;

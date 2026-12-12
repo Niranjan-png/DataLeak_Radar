@@ -10,3 +10,4 @@ export * from './scan-job.model.js';
 export * from './finding.model.js';
 export * from './detection-rule.model.js';
 export * from './incident.model.js';
+export * from './notification.model.js';

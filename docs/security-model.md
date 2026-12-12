@@ -1,4 +1,4 @@
-# DataLeak Radar — Security Model (Phase 1)
+# DataLeak Radar — Security Model
 
 ## 1. Authentication & Session Hardening
 
@@ -35,3 +35,9 @@
   - Pino log redaction strips `authorization`, `cookie`, `x-csrf-token`, `set-cookie`, passwords, tokens, and HMAC keys.
   - `AuditLog` service recursively redacts sensitive metadata keys prior to persistence.
   - AES-256-GCM encryption (`encryptSecret` / `decryptSecret`) and finding HMAC fingerprinting (`hmacFindingFingerprint`) rely on external environment keys (`ENCRYPTION_MASTER_KEY`, `HMAC_KEY`) stored outside MongoDB.
+- **Upload, Archive & Ingestion Protections**:
+  - Multipart uploads enforce `MAX_UPLOAD_SIZE_MB` limits, extension allowlists, MIME checks, magic-byte file signature checks, path-traversal checks, UTF-8/JSON structural validation, and ZIP archive-bomb thresholds (`MAX_UNCOMPRESSED_SIZE_MB`).
+  - Uploaded documents and fetched GitHub repository blobs are never executed; document parsers and GitHub tree/blob scanners apply bounded character/file caps and skip binaries and lockfiles.
+  - GitHub webhooks verify raw JSON payload bytes (`req.rawBody`) against `GITHUB_WEBHOOK_SECRET` using HMAC-SHA256 and `crypto.timingSafeEqual`.
+- **Real-Time Socket.IO Isolation**:
+  - Socket handshakes authenticate active JWTs and MongoDB sessions; `org:<organizationId>`, `orguser:<organizationId>:<userId>`, and `scan:<scanId>` room subscriptions verify active `Membership` and resource ownership before joining.

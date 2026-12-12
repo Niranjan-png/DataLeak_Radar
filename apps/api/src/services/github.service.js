@@ -674,7 +674,7 @@ export async function processGitHubWebhook({
       const scan = await createAndEnqueueScan({
         organizationId: source.organizationId.toString(),
         userId: connection.connectedByUserId.toString(),
-        role: 'SYSTEM',
+        role: null,
         sourceIds: [source._id.toString()],
         req,
       });
@@ -684,12 +684,13 @@ export async function processGitHubWebhook({
       await recordAuditEvent({
         organizationId: source.organizationId.toString(),
         actorUserId: connection.connectedByUserId.toString(),
-        actorRole: 'SYSTEM',
+        actorRole: null,
         action: AUDIT_ACTIONS.GITHUB_WEBHOOK_RECEIVED,
         targetType: 'ScanJob',
         targetId: scan.id,
         outcome: 'SUCCESS',
         metadata: {
+          triggerSource: 'WEBHOOK',
           event: 'push',
           deliveryId: deliveryId || null,
           repository: source.github?.fullName || source.name,

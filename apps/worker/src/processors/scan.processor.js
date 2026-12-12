@@ -3,7 +3,13 @@ import { AUDIT_ACTIONS } from '@dataleak/shared';
 import { workerEnv } from '../config/env.js';
 import { logger } from '../config/logger.js';
 import { runDetectionPipeline } from '../detection/pipeline.js';
-import { AuditLogModel, DataSourceModel, FindingModel, ScanJobModel } from '../models/index.js';
+import {
+  AuditLogModel,
+  DataSourceModel,
+  FindingModel,
+  NotificationModel,
+  ScanJobModel,
+} from '../models/index.js';
 import { parseDocumentFile } from '../parsers/index.js';
 import { fetchGitHubRepositoryFiles } from '../services/github-fetcher.service.js';
 
@@ -125,6 +131,7 @@ export async function processScanJob({ scanId, organizationId, sourceIds }, deps
   let totalCharacters = 0;
   let totalSegments = 0;
   let totalFindings = 0;
+  let totalCriticalFindings = 0;
   let sourcesProcessed = 0;
   let failedCount = 0;
 
@@ -281,6 +288,7 @@ export async function processScanJob({ scanId, organizationId, sourceIds }, deps
       totalCharacters += charCount;
       totalSegments += segmentCount;
       totalFindings += detectedFindings.length;
+      totalCriticalFindings += detectedFindings.filter((f) => f.severity === 'CRITICAL').length;
       sourcesProcessed += 1;
 
       sourceResults.push({
@@ -383,6 +391,72 @@ export async function processScanJob({ scanId, organizationId, sourceIds }, deps
     stats: scan.stats,
     errorMessage: scan.errorMessage,
   });
+
+  try {
+    const scanNotif = await NotificationModel.create({
+      organizationId: scan.organizationId,
+      recipientUserId: null,
+      type: allFailed ? 'SCAN_FAILED' : 'SCAN_COMPLETED',
+      severity: allFailed ? 'HIGH' : 'LOW',
+      title: allFailed ? 'Scan job failed' : 'Scan job completed',
+      message: allFailed
+        ? `Scan ${scanId.slice(-8)} failed: all ${sourceIds.length} source(s) could not be scanned.`
+        : `Scan ${scanId.slice(-8)} finished across ${sourcesProcessed} source(s) with ${totalFindings} finding(s).`,
+      entityType: 'ScanJob',
+      entityId: scanId,
+    });
+
+    await publishEvent({
+      event: 'notification:created',
+      organizationId,
+      notification: {
+        id: scanNotif._id.toString(),
+        organizationId,
+        recipientUserId: null,
+        type: scanNotif.type,
+        severity: scanNotif.severity,
+        title: scanNotif.title,
+        message: scanNotif.message,
+        entityType: scanNotif.entityType,
+        entityId: scanNotif.entityId,
+        isRead: false,
+        createdAt: scanNotif.createdAt.toISOString(),
+      },
+    });
+
+    if (!allFailed && totalCriticalFindings > 0) {
+      const critNotif = await NotificationModel.create({
+        organizationId: scan.organizationId,
+        recipientUserId: null,
+        type: 'CRITICAL_FINDINGS_DETECTED',
+        severity: 'CRITICAL',
+        title: 'Critical sensitive-data findings detected',
+        message: `Scan ${scanId.slice(-8)} flagged ${totalCriticalFindings} critical finding(s) requiring analyst triage.`,
+        entityType: 'ScanJob',
+        entityId: scanId,
+      });
+
+      await publishEvent({
+        event: 'notification:created',
+        organizationId,
+        notification: {
+          id: critNotif._id.toString(),
+          organizationId,
+          recipientUserId: null,
+          type: critNotif.type,
+          severity: critNotif.severity,
+          title: critNotif.title,
+          message: critNotif.message,
+          entityType: critNotif.entityType,
+          entityId: critNotif.entityId,
+          isRead: false,
+          createdAt: critNotif.createdAt.toISOString(),
+        },
+      });
+    }
+  } catch (err) {
+    logger.warn({ err, scanId }, 'Failed to persist or emit worker scan notification');
+  }
 
   return scan;
 }

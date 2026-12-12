@@ -3,6 +3,7 @@ import mongoose from 'mongoose';
 import { FindingModel, IncidentModel, MembershipModel } from '../models/index.js';
 import { AppError } from '../utils/app-error.js';
 import { recordAuditEvent } from './audit.service.js';
+import { createNotification } from './notification.service.js';
 
 function escapeRegex(input) {
   return input.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
@@ -362,10 +363,12 @@ export async function updateOrganizationFinding({
     });
   }
 
+  let becameResolved = false;
   if (input.status !== undefined && input.status !== finding.status) {
     const prevStatus = finding.status;
     finding.status = input.status;
     finding.resolvedAt = input.status === 'RESOLVED' ? now : null;
+    becameResolved = input.status === 'RESOLVED' && prevStatus !== 'RESOLVED';
 
     finding.activityHistory.push({
       actorUserId: new mongoose.Types.ObjectId(actorUserId),
@@ -395,6 +398,18 @@ export async function updateOrganizationFinding({
   }
 
   await finding.save();
+
+  if (becameResolved) {
+    await createNotification({
+      organizationId,
+      type: 'REMEDIATION_COMPLETED',
+      severity: 'LOW',
+      title: 'Finding remediation completed',
+      message: `Finding ${finding.ruleId} (${finding.filePath}) was marked RESOLVED.`,
+      entityType: 'Finding',
+      entityId: finding._id.toString(),
+    });
+  }
 
   await recordAuditEvent({
     organizationId,

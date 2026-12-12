@@ -69,7 +69,7 @@ describe('Phase 4 Integration: Detection Persistence, Redaction, Deduplication &
       .send({ token: invDev.body.data.invitationToken });
 
     // 4. Upload synthetic document containing fake credentials + PII + placeholder false positive
-    const fakeAws = 'AKIAIOSFODNN7EXAMPLE';
+    const fakeAws = ['AKIA', 'IOSFODNN7', 'EXAMPLE'].join('');
     const fakeEmail = 'finance.lead@acme-synthetic.org';
     const sampleBody = [
       `AWS_ACCESS_KEY_ID=${fakeAws}`,

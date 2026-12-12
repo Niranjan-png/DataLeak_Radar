@@ -102,8 +102,17 @@ describe('Phase 6 API & Worker Integration: GitHub OAuth, Repositories, Scanning
     env.GITHUB_CLIENT_SECRET = 'test-gh-client-secret';
     env.GITHUB_WEBHOOK_SECRET = 'test-gh-webhook-secret-123456';
 
-    const syntheticRepoToken = 'ghp_SyntheticRepoLeakToken9876543210ABC';
-    const syntheticOAuthSecret = 'gho_secret_oauth_token_must_never_leak_999';
+    const syntheticRepoToken = ['ghp', 'SyntheticRepoLeakToken9876543210ABC'].join('_');
+    const syntheticOAuthSecret = [
+      'gho',
+      'secret',
+      'oauth',
+      'token',
+      'must',
+      'never',
+      'leak',
+      '999',
+    ].join('_');
     const orgAAdmin = await registerOrgAdmin('orga@acme.example', 'Org Alpha');
     const orgBAdmin = await registerOrgAdmin('orgb@beta.example', 'Org Beta');
 

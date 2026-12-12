@@ -5,6 +5,7 @@ import { emitScanEventToRooms } from '../config/socket.js';
 import { DataSourceModel, FindingModel, ScanJobModel } from '../models/index.js';
 import { AppError } from '../utils/app-error.js';
 import { recordAuditEvent } from './audit.service.js';
+import { createNotification } from './notification.service.js';
 
 export function toScanJobDto(scan) {
   return {
@@ -133,6 +134,16 @@ export async function createAndEnqueueScan({
     progress: dto.progress,
     currentStage: dto.currentStage,
     stats: dto.stats,
+  });
+
+  await createNotification({
+    organizationId,
+    type: 'SCAN_STARTED',
+    severity: 'INFO',
+    title: 'Scan started',
+    message: `Queued scan ${dto.id.slice(-8)} across ${sources.length} data source(s).`,
+    entityType: 'ScanJob',
+    entityId: dto.id,
   });
 
   return dto;

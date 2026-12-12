@@ -1,0 +1,6 @@
+INTERNAL USE ONLY - Q4 Treasury & Billing Review (Synthetic Demo Artifact)
+
+Treasury Settlement IBAN: DE89370400440532013000
+Corporate Procurement Test Card: 4532015112830366
+Escalation Contact: payroll.lead@meridian-demo.internal
+Staging Vault Override: db_password=DemoVaultPass#9812

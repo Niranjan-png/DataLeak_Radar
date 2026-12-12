@@ -1,7 +1,9 @@
+import { PERMISSIONS } from '@dataleak/shared';
 import {
   Bell,
   Building2,
   Check,
+  CheckCheck,
   ChevronsUpDown,
   KeyRound,
   LogOut,
@@ -16,6 +18,12 @@ import { useNavigate } from 'react-router-dom';
 import { Badge } from '../components/ui/index.js';
 import { useAuth } from '../context/AuthContext.jsx';
 import { useToast } from '../context/ToastContext.jsx';
+import {
+  useMarkAllNotificationsRead,
+  useMarkNotificationRead,
+  useNotificationRealtime,
+  useNotifications,
+} from '../hooks/useAnalyticsAndNotifications.js';
 import { useSystemHealth } from '../hooks/useSystemHealth.js';
 import { cn } from '../utils/cn.js';
 import { ALL_NAV_ITEMS } from '../utils/navigation.js';
@@ -34,10 +42,31 @@ function useClickOutside(ref, onOutside) {
 
 export function TopNavbar({ onOpenMobileMenu, onOpenCreateOrg, onOpenAcceptInvite }) {
   const navigate = useNavigate();
-  const { user, organizations, activeOrganization, activeRole, switchOrganization, logout } =
-    useAuth();
+  const {
+    user,
+    organizations,
+    activeOrganization,
+    activeOrganizationId,
+    activeRole,
+    can,
+    switchOrganization,
+    logout,
+  } = useAuth();
   const { pushToast } = useToast();
   const { data: health } = useSystemHealth();
+  const canReadNotifications = can(PERMISSIONS.NOTIFICATIONS_READ);
+
+  useNotificationRealtime(activeOrganizationId, canReadNotifications);
+  const notificationsQuery = useNotifications(
+    activeOrganizationId,
+    { limit: 15 },
+    canReadNotifications,
+  );
+  const markReadMutation = useMarkNotificationRead(activeOrganizationId);
+  const markAllReadMutation = useMarkAllNotificationsRead(activeOrganizationId);
+
+  const notifications = notificationsQuery.data?.notifications ?? [];
+  const unreadCount = notificationsQuery.data?.unreadCount ?? 0;
 
   const [orgMenuOpen, setOrgMenuOpen] = useState(false);
   const [notifOpen, setNotifOpen] = useState(false);
@@ -266,24 +295,124 @@ export function TopNavbar({ onOpenMobileMenu, onOpenCreateOrg, onOpenAcceptInvit
             type="button"
             onClick={() => setNotifOpen((prev) => !prev)}
             aria-label="Notification center"
-            className="flex h-8 w-8 items-center justify-center rounded-md border border-border-subtle bg-surface text-ink-secondary hover:bg-elevated hover:text-ink-primary"
+            className="relative flex h-8 w-8 items-center justify-center rounded-md border border-border-subtle bg-surface text-ink-secondary hover:bg-elevated hover:text-ink-primary"
           >
             <Bell className="h-4 w-4" />
+            {unreadCount > 0 ? (
+              <span
+                aria-label={`${unreadCount} unread notifications`}
+                className="absolute -right-1 -top-1 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-accent-primary px-1 text-[10px] font-semibold tabular-nums text-white"
+              >
+                {unreadCount > 99 ? '99+' : unreadCount}
+              </span>
+            ) : null}
           </button>
 
           {notifOpen ? (
-            <div className="absolute right-0 mt-1.5 w-80 rounded-md border border-border-subtle bg-surface p-3.5 shadow-xl shadow-black/50">
+            <div className="absolute right-0 mt-1.5 w-96 rounded-md border border-border-subtle bg-surface p-3.5 shadow-xl shadow-black/50">
               <div className="flex items-center justify-between border-b border-border-subtle pb-2.5">
-                <p className="text-xs font-semibold text-ink-primary">Notification Center</p>
-                <Badge tone="neutral">0 Unread</Badge>
+                <div className="flex items-center gap-2">
+                  <p className="text-xs font-semibold text-ink-primary">Notification Center</p>
+                  <Badge tone={unreadCount > 0 ? 'accent' : 'neutral'}>{unreadCount} Unread</Badge>
+                </div>
+                {unreadCount > 0 ? (
+                  <button
+                    type="button"
+                    onClick={() => void markAllReadMutation.mutateAsync()}
+                    disabled={markAllReadMutation.isPending}
+                    className="inline-flex items-center gap-1 text-[11px] font-medium text-accent-primary hover:underline"
+                  >
+                    <CheckCheck className="h-3 w-3" />
+                    Mark all read
+                  </button>
+                ) : null}
               </div>
-              <div className="py-4 text-center">
-                <p className="text-xs font-medium text-ink-primary">No security alerts yet</p>
-                <p className="mt-1 text-[11px] leading-relaxed text-ink-secondary">
-                  Real-time scan, critical finding, and incident notifications connect in Phase 7
-                  via Socket.IO.
-                </p>
-              </div>
+
+              {notifications.length === 0 ? (
+                <div className="py-5 text-center">
+                  <p className="text-xs font-medium text-ink-primary">No security alerts yet</p>
+                  <p className="mt-1 text-[11px] leading-relaxed text-ink-secondary">
+                    Real-time alerts for scans, critical findings, incident assignments, and
+                    remediation appear here.
+                  </p>
+                </div>
+              ) : (
+                <ul className="max-h-72 divide-y divide-border-subtle overflow-y-auto">
+                  {notifications.map((notif) => (
+                    <li
+                      key={notif.id}
+                      className={cn(
+                        'flex flex-col gap-1 py-2.5 text-xs',
+                        notif.isRead ? 'opacity-70' : 'opacity-100',
+                      )}
+                    >
+                      <div className="flex items-start justify-between gap-2">
+                        <div className="min-w-0">
+                          <div className="flex items-center gap-1.5">
+                            {!notif.isRead ? (
+                              <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-accent-primary" />
+                            ) : null}
+                            <p className="truncate font-medium text-ink-primary">{notif.title}</p>
+                          </div>
+                          <p className="mt-0.5 text-[11px] leading-snug text-ink-secondary">
+                            {notif.message}
+                          </p>
+                        </div>
+                        <Badge value={notif.severity} />
+                      </div>
+                      <div className="flex items-center justify-between pt-0.5 text-[10px] text-ink-muted">
+                        <span>{new Date(notif.createdAt).toLocaleString()}</span>
+                        <div className="flex items-center gap-2">
+                          {notif.entityType === 'Incident' && notif.entityId ? (
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setNotifOpen(false);
+                                navigate(`/incidents/${notif.entityId}`);
+                              }}
+                              className="text-accent-primary hover:underline"
+                            >
+                              View Incident
+                            </button>
+                          ) : notif.entityType === 'Finding' && notif.entityId ? (
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setNotifOpen(false);
+                                navigate(`/findings/${notif.entityId}`);
+                              }}
+                              className="text-accent-primary hover:underline"
+                            >
+                              View Finding
+                            </button>
+                          ) : notif.entityType === 'ScanJob' ? (
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setNotifOpen(false);
+                                navigate('/scans');
+                              }}
+                              className="text-accent-primary hover:underline"
+                            >
+                              View Scan
+                            </button>
+                          ) : null}
+                          {!notif.isRead ? (
+                            <button
+                              type="button"
+                              onClick={() => void markReadMutation.mutateAsync(notif.id)}
+                              className="font-medium text-ink-secondary hover:text-ink-primary"
+                            >
+                              Mark read
+                            </button>
+                          ) : null}
+                        </div>
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+              )}
+
               {health ? (
                 <div className="border-t border-border-subtle pt-2.5 text-[11px] text-ink-secondary">
                   MongoDB:{' '}

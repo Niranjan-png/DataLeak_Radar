@@ -1,6 +1,6 @@
 import mongoose from 'mongoose';
 import { logger } from '../config/logger.js';
-import { AuditLogModel } from '../models/index.js';
+import { AuditLogModel, UserModel } from '../models/index.js';
 
 const SENSITIVE_KEY_PATTERN =
   /password|secret|token|authorization|cookie|credential|apikey|api_key|privatekey|hmac/i;
@@ -45,4 +45,82 @@ export async function recordAuditEvent(input) {
   } catch (err) {
     logger.error({ err, action: input.action }, 'Failed to persist audit log event');
   }
+}
+
+function escapeRegex(value) {
+  return String(value).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
+export async function listOrganizationAuditLogs({ organizationId, query }) {
+  const orgObjectId = new mongoose.Types.ObjectId(organizationId);
+  const filter = { organizationId: orgObjectId };
+
+  if (query.action && query.action !== 'ALL') {
+    filter.action = query.action;
+  }
+  if (query.outcome && query.outcome !== 'ALL') {
+    filter.outcome = query.outcome;
+  }
+  if (query.targetType) {
+    filter.targetType = query.targetType;
+  }
+  if (query.search) {
+    const regex = new RegExp(escapeRegex(query.search), 'i');
+    filter.$or = [
+      { action: regex },
+      { targetType: regex },
+      { targetId: regex },
+      { requestId: regex },
+    ];
+  }
+
+  const page = query.page ?? 1;
+  const limit = query.limit ?? 20;
+  const skip = (page - 1) * limit;
+
+  const [logs, total] = await Promise.all([
+    AuditLogModel.find(filter).sort({ createdAt: -1 }).skip(skip).limit(limit).lean(),
+    AuditLogModel.countDocuments(filter),
+  ]);
+
+  const actorIds = [
+    ...new Set(logs.map((l) => (l.actorUserId ? l.actorUserId.toString() : null)).filter(Boolean)),
+  ];
+  const actors =
+    actorIds.length > 0
+      ? await UserModel.find({ _id: { $in: actorIds } })
+          .select('name email')
+          .lean()
+      : [];
+  const actorMap = new Map(
+    actors.map((u) => [u._id.toString(), { id: u._id.toString(), name: u.name, email: u.email }]),
+  );
+
+  return {
+    auditLogs: logs.map((log) => {
+      const actorId = log.actorUserId ? log.actorUserId.toString() : null;
+      return {
+        id: log._id.toString(),
+        organizationId: log.organizationId ? log.organizationId.toString() : null,
+        actorUserId: actorId,
+        actor: actorId
+          ? (actorMap.get(actorId) ?? { id: actorId, name: 'User', email: null })
+          : null,
+        actorRole: log.actorRole ?? null,
+        action: log.action,
+        targetType: log.targetType,
+        targetId: log.targetId ?? null,
+        outcome: log.outcome,
+        metadata: sanitizeMetadata(log.metadata ?? {}),
+        requestId: log.requestId ?? null,
+        createdAt: log.createdAt.toISOString(),
+      };
+    }),
+    meta: {
+      page,
+      limit,
+      total,
+      totalPages: Math.max(1, Math.ceil(total / limit)),
+    },
+  };
 }

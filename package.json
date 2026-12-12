@@ -12,6 +12,7 @@
     "dev:api": "pnpm --filter @dataleak/api dev",
     "dev:web": "pnpm --filter @dataleak/web dev",
     "dev:worker": "pnpm --filter @dataleak/worker dev",
+    "seed:demo": "pnpm --filter @dataleak/api seed:demo",
     "build": "pnpm --filter @dataleak/web build",
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",

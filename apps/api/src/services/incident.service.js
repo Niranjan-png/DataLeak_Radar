@@ -3,6 +3,7 @@ import mongoose from 'mongoose';
 import { FindingModel, IncidentModel, MembershipModel } from '../models/index.js';
 import { AppError } from '../utils/app-error.js';
 import { recordAuditEvent } from './audit.service.js';
+import { createNotification } from './notification.service.js';
 
 const ALLOWED_TRANSITIONS = {
   OPEN: ['INVESTIGATING', 'REMEDIATION', 'RESOLVED', 'CLOSED'],
@@ -201,6 +202,19 @@ export async function createOrganizationIncident({
     req,
   });
 
+  if (assigneeId) {
+    await createNotification({
+      organizationId,
+      recipientUserId: assigneeId.toString(),
+      type: 'INCIDENT_ASSIGNED',
+      severity: incident.severity,
+      title: 'Incident assigned to you',
+      message: `You were assigned incident "${incident.title}" (${incident.severity}).`,
+      entityType: 'Incident',
+      entityId: incident._id.toString(),
+    });
+  }
+
   return getOrganizationIncidentById({ organizationId, incidentId: incident._id.toString() });
 }
 
@@ -334,10 +348,14 @@ export async function updateOrganizationIncident({
     });
   }
 
+  let assignedTargetUserId = null;
   if (input.assignedToUserId !== undefined) {
     const prevAssignee = incident.assignedToUserId ? incident.assignedToUserId.toString() : null;
     const nextAssignee = await verifyAnalystAssignee(organizationId, input.assignedToUserId);
     incident.assignedToUserId = nextAssignee;
+    if (nextAssignee && nextAssignee.toString() !== prevAssignee) {
+      assignedTargetUserId = nextAssignee.toString();
+    }
     incident.timeline.push({
       actorUserId: new mongoose.Types.ObjectId(actorUserId),
       action: 'ANALYST_ASSIGNED',
@@ -415,6 +433,41 @@ export async function updateOrganizationIncident({
     req,
   });
 
+  if (assignedTargetUserId) {
+    await createNotification({
+      organizationId,
+      recipientUserId: assignedTargetUserId,
+      type: 'INCIDENT_ASSIGNED',
+      severity: incident.severity,
+      title: 'Incident assigned to you',
+      message: `You were assigned incident "${incident.title}" (${incident.status}).`,
+      entityType: 'Incident',
+      entityId: incident._id.toString(),
+    });
+  }
+
+  if (auditAction === AUDIT_ACTIONS.INCIDENT_RESOLVED) {
+    await createNotification({
+      organizationId,
+      type: 'REMEDIATION_COMPLETED',
+      severity: 'LOW',
+      title: 'Incident resolved',
+      message: `Incident "${incident.title}" was marked RESOLVED.`,
+      entityType: 'Incident',
+      entityId: incident._id.toString(),
+    });
+  } else {
+    await createNotification({
+      organizationId,
+      type: 'INCIDENT_UPDATED',
+      severity: incident.severity,
+      title: 'Incident updated',
+      message: `Incident "${incident.title}" updated (${incident.status}).`,
+      entityType: 'Incident',
+      entityId: incident._id.toString(),
+    });
+  }
+
   return getOrganizationIncidentById({ organizationId, incidentId: incident._id.toString() });
 }
 
@@ -461,6 +514,16 @@ export async function addOrganizationIncidentNote({
     outcome: 'SUCCESS',
     metadata: { noteType: input.noteType },
     req,
+  });
+
+  await createNotification({
+    organizationId,
+    type: 'INCIDENT_UPDATED',
+    severity: incident.severity,
+    title: 'Incident note added',
+    message: `New ${input.noteType.toLowerCase()} note recorded on "${incident.title}".`,
+    entityType: 'Incident',
+    entityId: incident._id.toString(),
   });
 
   return getOrganizationIncidentById({ organizationId, incidentId: incident._id.toString() });

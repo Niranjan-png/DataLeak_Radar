@@ -275,3 +275,29 @@ Permission: `incidents:manage` (`ADMIN`, `ANALYST`). Updates incident metadata, 
 ### `POST /api/v1/incidents/:id/notes`
 
 Permission: `incidents:manage` (`ADMIN`, `ANALYST`). Appends an `INVESTIGATION` or `REMEDIATION` note, timeline entry, and audit event.
+
+---
+
+## Analytics, Notifications & Audit Logs (Phase 7)
+
+All routes require `Authorization: Bearer <accessToken>` and organization context.
+
+### `GET /api/v1/analytics/overview`
+
+Permission: `analytics:read` (`ADMIN`, `ANALYST`, `VIEWER`). Computes live MongoDB aggregations across `ScanJob`, `Finding`, `Incident`, and `AuditLog` (`scans`, `findings`, `incidents`, `averageRemediationHours`, `topSources`, and `recentEvents`).
+
+### `GET /api/v1/analytics/trends?days=14`
+
+Permission: `analytics:read`. Returns contiguous daily UTC buckets (`7`–`90` days) for `findingsDetected`, `findingsResolved`, `avgRiskScore`, `scansCompleted`, and `incidentsOpened`.
+
+### `GET /api/v1/analytics/categories` & `GET /api/v1/analytics/severity`
+
+Permission: `analytics:read`. Returns active non-false-positive finding distributions grouped by category, severity, and exposure classification.
+
+### `GET /api/v1/notifications`, `PATCH /api/v1/notifications/read-all`, `PATCH /api/v1/notifications/:id/read`
+
+Permission: `notifications:read`. Lists organization-scoped and user-targeted notifications with per-user `isRead` & `unreadCount`, plus single and bulk read-acknowledgement endpoints. Notifications are also streamed in real time over Socket.IO (`notification:created`).
+
+### `GET /api/v1/audit-logs`
+
+Permission: `audit:read` (`ADMIN`, `ANALYST` only). Paginated organization audit trail supporting `action`, `outcome`, `targetType`, and `search` filters with automated sensitive-key metadata redaction.

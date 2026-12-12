@@ -114,3 +114,15 @@ export const PASSWORD_POLICY = Object.freeze({
 
 export const SCAN_QUEUE_NAME = 'dataleak-scans';
 export const SCAN_EVENTS_CHANNEL = 'dataleak:scan-events';
+
+export const NOTIFICATION_TYPES = Object.freeze([
+  'SCAN_STARTED',
+  'SCAN_COMPLETED',
+  'SCAN_FAILED',
+  'CRITICAL_FINDINGS_DETECTED',
+  'INCIDENT_ASSIGNED',
+  'INCIDENT_UPDATED',
+  'REMEDIATION_COMPLETED',
+]);
+
+export const NOTIFICATION_SEVERITIES = Object.freeze(['CRITICAL', 'HIGH', 'MEDIUM', 'LOW', 'INFO']);

@@ -25,6 +25,7 @@ import {
   PageHeader,
 } from '../components/ui/index.js';
 import { useAuth } from '../context/AuthContext.jsx';
+import { useAnalyticsOverview } from '../hooks/useAnalyticsAndNotifications.js';
 import { useFindingsSummary } from '../hooks/useFindings.js';
 import { useIncidents } from '../hooks/useIncidents.js';
 import { useOrganizationMembers } from '../hooks/useOrganizations.js';
@@ -37,6 +38,7 @@ export function OverviewPage() {
   const canReadMembers = can(PERMISSIONS.ORG_MEMBERS_READ);
   const canReadScans = can(PERMISSIONS.SCANS_READ);
   const canReadIncidents = can(PERMISSIONS.INCIDENTS_READ);
+  const canReadAnalytics = can(PERMISSIONS.ANALYTICS_READ);
   const canReadAnyFindings =
     can(PERMISSIONS.FINDINGS_READ) || can(PERMISSIONS.FINDINGS_READ_ASSIGNED);
 
@@ -44,10 +46,14 @@ export function OverviewPage() {
   const scansQuery = useScans(activeOrganizationId, { limit: 5 }, canReadScans);
   const incidentsQuery = useIncidents(activeOrganizationId, { limit: 50 }, canReadIncidents);
   const findingsSummaryQuery = useFindingsSummary(activeOrganizationId, canReadAnyFindings);
+  const analyticsOverviewQuery = useAnalyticsOverview(activeOrganizationId, canReadAnalytics);
+  const analyticsOverview = analyticsOverviewQuery.data?.overview;
 
-  const openIncidentsCount = (incidentsQuery.data?.incidents ?? []).filter(
-    (inc) => inc.status !== 'RESOLVED' && inc.status !== 'CLOSED',
-  ).length;
+  const openIncidentsCount =
+    analyticsOverview?.incidents?.open ??
+    (incidentsQuery.data?.incidents ?? []).filter(
+      (inc) => inc.status !== 'RESOLVED' && inc.status !== 'CLOSED',
+    ).length;
 
   const memberCount = canReadMembers
     ? (membersQuery.data?.members?.length ?? '—')
@@ -57,7 +63,8 @@ export function OverviewPage() {
 
   const summary = findingsSummaryQuery.data?.summary;
   const recentScans = scansQuery.data?.scans ?? [];
-  const totalScans = scansQuery.data?.scans?.length ?? 0;
+  const totalScans = analyticsOverview?.scans?.total ?? scansQuery.data?.scans?.length ?? 0;
+  const recentEvents = analyticsOverview?.recentEvents ?? [];
 
   const severitySeries = [
     { name: 'Critical', count: summary?.bySeverity?.CRITICAL ?? 0 },
@@ -106,10 +113,33 @@ export function OverviewPage() {
   ];
 
   const recentEventColumns = [
-    { key: 'time', label: 'Timestamp' },
-    { key: 'event', label: 'Security Event' },
-    { key: 'classification', label: 'Classification' },
-    { key: 'severity', label: 'Severity' },
+    {
+      key: 'createdAt',
+      label: 'Timestamp',
+      cellClassName: 'tabular-nums text-xs text-ink-secondary',
+      render: (row) => new Date(row.createdAt).toLocaleString(),
+    },
+    {
+      key: 'action',
+      label: 'Security Event',
+      render: (row) => <code className="font-mono text-xs text-ink-primary">{row.action}</code>,
+    },
+    {
+      key: 'targetType',
+      label: 'Target',
+      render: (row) => <span className="text-xs text-ink-secondary">{row.targetType}</span>,
+    },
+    {
+      key: 'outcome',
+      label: 'Outcome',
+      render: (row) => (
+        <Badge
+          tone={row.outcome === 'SUCCESS' ? 'low' : row.outcome === 'DENIED' ? 'critical' : 'high'}
+        >
+          {row.outcome}
+        </Badge>
+      ),
+    },
   ];
 
   return (
@@ -284,7 +314,6 @@ export function OverviewPage() {
                     tick={{ fill: '#94A3B8', fontSize: 11 }}
                     axisLine={false}
                     tickLine={false}
-                    domain={[0, 4]}
                   />
                   <Tooltip
                     contentStyle={{
@@ -324,7 +353,6 @@ export function OverviewPage() {
                     tick={{ fill: '#94A3B8', fontSize: 11 }}
                     axisLine={false}
                     tickLine={false}
-                    domain={[0, 4]}
                   />
                   <Tooltip
                     contentStyle={{
@@ -372,22 +400,28 @@ export function OverviewPage() {
             <div>
               <h2 className="text-sm font-semibold text-ink-primary">Recent Security Events</h2>
               <p className="text-xs text-ink-secondary">
-                Remediation progress: <span className="text-ink-primary">0% (0 resolved)</span>
+                Remediation progress:{' '}
+                <span className="text-ink-primary">
+                  {analyticsOverview?.findings?.remediationRatePct ?? 0}% (
+                  {analyticsOverview?.findings?.resolved ?? 0} resolved)
+                </span>
               </p>
             </div>
             <Link
-              to="/findings"
+              to="/audit-logs"
               className="text-xs font-medium text-accent-primary hover:underline"
             >
-              Explore Findings
+              View Audit Logs
             </Link>
           </div>
           <DataTable
             columns={recentEventColumns}
-            rows={[]}
+            rows={recentEvents}
+            getRowKey={(row) => row.id}
+            loading={canReadAnalytics && analyticsOverviewQuery.isLoading}
             emptyIcon={CheckCircle2}
             emptyTitle="No security exposure events"
-            emptyDescription="Risk-scored exposure findings and incident events will stream here once scanning begins."
+            emptyDescription="Audit events, scans, finding triage, and incident transitions appear here in real time."
           />
         </div>
       </section>

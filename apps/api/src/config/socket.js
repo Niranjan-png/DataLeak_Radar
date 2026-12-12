@@ -26,11 +26,29 @@ export function emitScanEventToRooms(event) {
   if (!ioInstance || !event?.organizationId) {
     return;
   }
+  if (event.event === 'notification:created') {
+    emitNotificationEvent(event);
+    return;
+  }
   const eventName = event.event ?? 'scan:progress';
   ioInstance.to(`org:${event.organizationId}`).emit(eventName, event);
   if (event.scanId) {
     ioInstance.to(`scan:${event.scanId}`).emit(eventName, event);
   }
+}
+
+export function emitNotificationEvent(payload) {
+  if (!ioInstance || !payload?.organizationId) {
+    return;
+  }
+  const recipientUserId = payload.notification?.recipientUserId;
+  if (recipientUserId) {
+    ioInstance
+      .to(`orguser:${payload.organizationId}:${recipientUserId}`)
+      .emit('notification:created', payload);
+    return;
+  }
+  ioInstance.to(`org:${payload.organizationId}`).emit('notification:created', payload);
 }
 
 export async function initializeSocketServer(httpServer, options = {}) {
@@ -90,6 +108,7 @@ export async function initializeSocketServer(httpServer, options = {}) {
       });
       if (membership) {
         await socket.join(`org:${auth.activeOrganizationId}`);
+        await socket.join(`orguser:${auth.activeOrganizationId}:${auth.userId}`);
       }
     }
 
@@ -112,6 +131,7 @@ export async function initializeSocketServer(httpServer, options = {}) {
       }
 
       await socket.join(`org:${organizationId}`);
+      await socket.join(`orguser:${organizationId}:${auth.userId}`);
       callback?.({ ok: true, room: `org:${organizationId}` });
     });
 

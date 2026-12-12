@@ -6,3 +6,4 @@ export * from './github.js';
 export * from './scan.js';
 export * from './finding.js';
 export * from './incident.js';
+export * from './analytics.js';

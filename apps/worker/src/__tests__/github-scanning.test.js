@@ -22,7 +22,9 @@ describe('Phase 6 Worker: GitHub Repository Tree Fetch & File/Line Attribution',
 
   it('skips node_modules/binaries and reports exact file paths and line numbers for repository secrets', async () => {
     const orgId = new mongoose.Types.ObjectId();
-    const encryptedAccessToken = encryptTestToken('gho_synthetic_test_oauth_token_123456');
+    const encryptedAccessToken = encryptTestToken(
+      ['gho', 'synthetic', 'test', 'oauth', 'token', '123456'].join('_'),
+    );
 
     vi.spyOn(GitHubConnectionModel, 'findOne').mockReturnValue({
       select: () => ({

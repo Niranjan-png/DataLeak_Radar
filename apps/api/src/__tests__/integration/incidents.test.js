@@ -83,10 +83,11 @@ describe('Phase 5 Integration: Incident Management, Finding Linkage & Audit Trai
       .send({ token: invViewer.body.data.invitationToken });
 
     // Upload and scan a synthetic secret file to produce a finding
+    const syntheticGithubToken = ['ghp', 'FakeSyntheticToken1234567890abcd'].join('_');
     const upload = await request(app)
       .post('/api/v1/sources/upload')
       .set('Authorization', `Bearer ${adminToken}`)
-      .attach('file', Buffer.from('GITHUB_TOKEN=ghp_FakeSyntheticToken1234567890abcd\n', 'utf8'), {
+      .attach('file', Buffer.from(`GITHUB_TOKEN=${syntheticGithubToken}\n`, 'utf8'), {
         filename: 'ci.txt',
         contentType: 'text/plain',
       });

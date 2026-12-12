@@ -1,10 +1,14 @@
-import { Activity, AlertOctagon, CheckCircle2, Clock } from 'lucide-react';
+import { PERMISSIONS } from '@dataleak/shared';
+import { Activity, AlertOctagon, CheckCircle2, Clock, Database } from 'lucide-react';
+import { useState } from 'react';
 import {
   Area,
   AreaChart,
   Bar,
   BarChart,
   CartesianGrid,
+  Line,
+  LineChart,
   ResponsiveContainer,
   Tooltip,
   XAxis,
@@ -12,32 +16,111 @@ import {
 } from 'recharts';
 import {
   AlertBanner,
+  Badge,
   Card,
   CardContent,
   CardDescription,
   CardHeader,
   CardTitle,
+  DataTable,
   MetricCard,
   PageHeader,
+  Select,
+  Skeleton,
 } from '../components/ui/index.js';
 import { useAuth } from '../context/AuthContext.jsx';
+import {
+  useAnalyticsCategories,
+  useAnalyticsOverview,
+  useAnalyticsSeverity,
+  useAnalyticsTrends,
+} from '../hooks/useAnalyticsAndNotifications.js';
 
-const EMPTY_TREND_SERIES = [
-  { label: 'Day 1', findings: 0, resolved: 0 },
-  { label: 'Day 2', findings: 0, resolved: 0 },
-  { label: 'Day 3', findings: 0, resolved: 0 },
-  { label: 'Day 4', findings: 0, resolved: 0 },
-];
-
-const EMPTY_SEVERITY_SERIES = [
-  { severity: 'Critical', count: 0 },
-  { severity: 'High', count: 0 },
-  { severity: 'Medium', count: 0 },
-  { severity: 'Low', count: 0 },
-];
+const CHART_TOOLTIP_STYLE = {
+  backgroundColor: '#121C30',
+  borderColor: '#26344B',
+  borderRadius: '6px',
+  fontSize: '12px',
+};
 
 export function AnalyticsPage() {
-  const { activeOrganization } = useAuth();
+  const { activeOrganization, activeOrganizationId, can } = useAuth();
+  const [days, setDays] = useState(14);
+
+  const canReadAnalytics = can(PERMISSIONS.ANALYTICS_READ);
+  const overviewQuery = useAnalyticsOverview(activeOrganizationId, canReadAnalytics);
+  const trendsQuery = useAnalyticsTrends(activeOrganizationId, days, canReadAnalytics);
+  const categoriesQuery = useAnalyticsCategories(activeOrganizationId, canReadAnalytics);
+  const severityQuery = useAnalyticsSeverity(activeOrganizationId, canReadAnalytics);
+
+  const overview = overviewQuery.data?.overview;
+  const trendSeries = trendsQuery.data?.series ?? [];
+  const categorySeries = (categoriesQuery.data?.categories ?? []).map((item) => ({
+    label: item.category,
+    count: item.count,
+    openCount: item.openCount,
+    avgRiskScore: item.avgRiskScore,
+  }));
+  const severitySeries = (severityQuery.data?.severities ?? []).map((item) => ({
+    severity: item.severity,
+    count: item.count,
+    openCount: item.openCount,
+  }));
+  const topSources = overview?.topSources ?? [];
+
+  const avgRemediationDisplay =
+    overview?.averageRemediationHours !== null && overview?.averageRemediationHours !== undefined
+      ? `${overview.averageRemediationHours} hrs`
+      : '—';
+
+  const topSourceColumns = [
+    {
+      key: 'sourceName',
+      label: 'Data Source',
+      render: (row) => <span className="font-medium text-ink-primary">{row.sourceName}</span>,
+    },
+    {
+      key: 'sourceType',
+      label: 'Type',
+      render: (row) => <Badge tone="info">{row.sourceType}</Badge>,
+    },
+    {
+      key: 'findingsCount',
+      label: 'Total Findings',
+      cellClassName: 'tabular-nums font-medium text-ink-primary',
+      render: (row) => row.findingsCount,
+    },
+    {
+      key: 'criticalCount',
+      label: 'Critical',
+      cellClassName: 'tabular-nums text-severity-critical',
+      render: (row) => row.criticalCount,
+    },
+    {
+      key: 'avgRiskScore',
+      label: 'Avg Risk Score',
+      cellClassName: 'tabular-nums text-ink-secondary',
+      render: (row) => `${row.avgRiskScore}/100`,
+    },
+  ];
+
+  if (!canReadAnalytics) {
+    return (
+      <div className="space-y-6">
+        <PageHeader
+          breadcrumbs={[
+            { label: activeOrganization?.organizationName ?? 'Workspace', to: '/overview' },
+            { label: 'Analytics' },
+          ]}
+          title="Security Analytics"
+          description="Aggregated exposure trends, scan completion metrics, and remediation velocity."
+        />
+        <AlertBanner variant="warning" title="Permission restricted">
+          Your active role does not grant `analytics:read` access.
+        </AlertBanner>
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-6">
@@ -47,35 +130,60 @@ export function AnalyticsPage() {
           { label: 'Analytics' },
         ]}
         title="Security Analytics"
-        description="Aggregated exposure trends, scan completion metrics, and remediation velocity computed from MongoDB."
+        description="Real-time exposure metrics, risk trends, and remediation velocity aggregated from MongoDB."
+        actions={
+          <Select
+            aria-label="Analytics time window"
+            value={String(days)}
+            onChange={(e) => setDays(Number(e.target.value))}
+            className="h-8 w-36 text-xs"
+          >
+            <option value="7">Last 7 days</option>
+            <option value="14">Last 14 days</option>
+            <option value="30">Last 30 days</option>
+            <option value="90">Last 90 days</option>
+          </Select>
+        }
       />
 
-      <AlertBanner variant="info" title="Live Database Aggregation Boundary">
-        Dashboard statistics are never hardcoded. All analytics series remain at zero baseline until
-        MongoDB aggregation pipelines (`/api/v1/analytics/*`) and scan records are enabled in Phase
-        7.
-      </AlertBanner>
+      {overviewQuery.isError ? (
+        <AlertBanner variant="error" title="Unable to load security analytics">
+          {overviewQuery.error.message}
+        </AlertBanner>
+      ) : null}
 
       <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <MetricCard label="Completed Scans" value="0" hint="0 total / 0 failed" icon={Activity} />
+        <MetricCard
+          label="Completed Scans"
+          value={overviewQuery.isLoading ? '...' : String(overview?.scans?.completed ?? 0)}
+          hint={`${overview?.scans?.total ?? 0} total / ${overview?.scans?.failed ?? 0} failed`}
+          icon={Activity}
+        />
         <MetricCard
           label="Open Incidents"
-          value="0"
-          hint="0 resolved incidents"
+          value={overviewQuery.isLoading ? '...' : String(overview?.incidents?.open ?? 0)}
+          hint={`${overview?.incidents?.resolved ?? 0} resolved incidents`}
           icon={AlertOctagon}
           toneClass="text-severity-high"
         />
         <MetricCard
           label="Avg Remediation Time"
-          value="—"
-          hint="Insufficient resolved data"
+          value={overviewQuery.isLoading ? '...' : avgRemediationDisplay}
+          hint={
+            overview?.averageRemediationHours !== null &&
+            overview?.averageRemediationHours !== undefined
+              ? 'Mean time to resolve findings & incidents'
+              : 'No resolved records yet'
+          }
           icon={Clock}
           toneClass="text-accent-secondary"
         />
         <MetricCard
           label="Resolution Rate"
-          value="0%"
-          hint="Across all findings"
+          value={
+            overviewQuery.isLoading ? '...' : `${overview?.findings?.remediationRatePct ?? 0}%`
+          }
+          hint={`${overview?.findings?.resolved ?? 0} resolved of ${overview?.findings?.total ?? 0} findings`}
           icon={CheckCircle2}
           toneClass="text-severity-low"
         />
@@ -86,55 +194,102 @@ export function AnalyticsPage() {
           <CardHeader>
             <div>
               <CardTitle>Exposure &amp; Remediation Trends</CardTitle>
-              <CardDescription>Detected vs. resolved findings over time</CardDescription>
+              <CardDescription>Detected vs. resolved findings over {days} days</CardDescription>
             </div>
           </CardHeader>
           <CardContent>
-            <div className="h-64 w-full">
-              <ResponsiveContainer width="100%" height="100%">
-                <AreaChart
-                  data={EMPTY_TREND_SERIES}
-                  margin={{ top: 10, right: 10, left: -20, bottom: 0 }}
-                >
-                  <CartesianGrid stroke="#26344B" strokeDasharray="3 3" vertical={false} />
-                  <XAxis
-                    dataKey="label"
-                    tick={{ fill: '#94A3B8', fontSize: 11 }}
-                    axisLine={false}
-                    tickLine={false}
-                  />
-                  <YAxis
-                    allowDecimals={false}
-                    tick={{ fill: '#94A3B8', fontSize: 11 }}
-                    axisLine={false}
-                    tickLine={false}
-                    domain={[0, 4]}
-                  />
-                  <Tooltip
-                    contentStyle={{
-                      backgroundColor: '#121C30',
-                      borderColor: '#26344B',
-                      borderRadius: '6px',
-                      fontSize: '12px',
-                    }}
-                  />
-                  <Area
-                    type="monotone"
-                    dataKey="findings"
-                    stroke="#4F8CFF"
-                    fill="#4F8CFF"
-                    fillOpacity={0.15}
-                  />
-                  <Area
-                    type="monotone"
-                    dataKey="resolved"
-                    stroke="#22C55E"
-                    fill="#22C55E"
-                    fillOpacity={0.12}
-                  />
-                </AreaChart>
-              </ResponsiveContainer>
+            {trendsQuery.isLoading ? (
+              <Skeleton className="h-64 w-full" />
+            ) : (
+              <div className="h-64 w-full">
+                <ResponsiveContainer width="100%" height="100%">
+                  <AreaChart
+                    data={trendSeries}
+                    margin={{ top: 10, right: 10, left: -20, bottom: 0 }}
+                  >
+                    <CartesianGrid stroke="#26344B" strokeDasharray="3 3" vertical={false} />
+                    <XAxis
+                      dataKey="label"
+                      tick={{ fill: '#94A3B8', fontSize: 11 }}
+                      axisLine={false}
+                      tickLine={false}
+                    />
+                    <YAxis
+                      allowDecimals={false}
+                      tick={{ fill: '#94A3B8', fontSize: 11 }}
+                      axisLine={false}
+                      tickLine={false}
+                    />
+                    <Tooltip contentStyle={CHART_TOOLTIP_STYLE} />
+                    <Area
+                      name="Detected"
+                      type="monotone"
+                      dataKey="findingsDetected"
+                      stroke="#4F8CFF"
+                      fill="#4F8CFF"
+                      fillOpacity={0.18}
+                    />
+                    <Area
+                      name="Resolved"
+                      type="monotone"
+                      dataKey="findingsResolved"
+                      stroke="#22C55E"
+                      fill="#22C55E"
+                      fillOpacity={0.14}
+                    />
+                  </AreaChart>
+                </ResponsiveContainer>
+              </div>
+            )}
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader>
+            <div>
+              <CardTitle>Risk Score Trend</CardTitle>
+              <CardDescription>
+                Daily mean risk score (0–100) of newly detected findings
+              </CardDescription>
             </div>
+          </CardHeader>
+          <CardContent>
+            {trendsQuery.isLoading ? (
+              <Skeleton className="h-64 w-full" />
+            ) : (
+              <div className="h-64 w-full">
+                <ResponsiveContainer width="100%" height="100%">
+                  <LineChart
+                    data={trendSeries}
+                    margin={{ top: 10, right: 10, left: -20, bottom: 0 }}
+                  >
+                    <CartesianGrid stroke="#26344B" strokeDasharray="3 3" vertical={false} />
+                    <XAxis
+                      dataKey="label"
+                      tick={{ fill: '#94A3B8', fontSize: 11 }}
+                      axisLine={false}
+                      tickLine={false}
+                    />
+                    <YAxis
+                      domain={[0, 100]}
+                      allowDecimals={false}
+                      tick={{ fill: '#94A3B8', fontSize: 11 }}
+                      axisLine={false}
+                      tickLine={false}
+                    />
+                    <Tooltip contentStyle={CHART_TOOLTIP_STYLE} />
+                    <Line
+                      name="Avg Risk Score"
+                      type="monotone"
+                      dataKey="avgRiskScore"
+                      stroke="#F97316"
+                      strokeWidth={2}
+                      dot={false}
+                    />
+                  </LineChart>
+                </ResponsiveContainer>
+              </div>
+            )}
           </CardContent>
         </Card>
 
@@ -142,44 +297,102 @@ export function AnalyticsPage() {
           <CardHeader>
             <div>
               <CardTitle>Severity Distribution</CardTitle>
-              <CardDescription>Active findings grouped by severity level</CardDescription>
+              <CardDescription>
+                Findings grouped by severity (excluding false positives)
+              </CardDescription>
             </div>
           </CardHeader>
           <CardContent>
-            <div className="h-64 w-full">
-              <ResponsiveContainer width="100%" height="100%">
-                <BarChart
-                  data={EMPTY_SEVERITY_SERIES}
-                  margin={{ top: 10, right: 10, left: -20, bottom: 0 }}
-                >
-                  <CartesianGrid stroke="#26344B" strokeDasharray="3 3" vertical={false} />
-                  <XAxis
-                    dataKey="severity"
-                    tick={{ fill: '#94A3B8', fontSize: 11 }}
-                    axisLine={false}
-                    tickLine={false}
-                  />
-                  <YAxis
-                    allowDecimals={false}
-                    tick={{ fill: '#94A3B8', fontSize: 11 }}
-                    axisLine={false}
-                    tickLine={false}
-                    domain={[0, 4]}
-                  />
-                  <Tooltip
-                    contentStyle={{
-                      backgroundColor: '#121C30',
-                      borderColor: '#26344B',
-                      borderRadius: '6px',
-                      fontSize: '12px',
-                    }}
-                  />
-                  <Bar dataKey="count" fill="#38BDF8" radius={[4, 4, 0, 0]} />
-                </BarChart>
-              </ResponsiveContainer>
-            </div>
+            {severityQuery.isLoading ? (
+              <Skeleton className="h-64 w-full" />
+            ) : (
+              <div className="h-64 w-full">
+                <ResponsiveContainer width="100%" height="100%">
+                  <BarChart
+                    data={severitySeries}
+                    margin={{ top: 10, right: 10, left: -20, bottom: 0 }}
+                  >
+                    <CartesianGrid stroke="#26344B" strokeDasharray="3 3" vertical={false} />
+                    <XAxis
+                      dataKey="severity"
+                      tick={{ fill: '#94A3B8', fontSize: 11 }}
+                      axisLine={false}
+                      tickLine={false}
+                    />
+                    <YAxis
+                      allowDecimals={false}
+                      tick={{ fill: '#94A3B8', fontSize: 11 }}
+                      axisLine={false}
+                      tickLine={false}
+                    />
+                    <Tooltip contentStyle={CHART_TOOLTIP_STYLE} />
+                    <Bar name="Total" dataKey="count" fill="#4F8CFF" radius={[4, 4, 0, 0]} />
+                    <Bar name="Open" dataKey="openCount" fill="#EF4444" radius={[4, 4, 0, 0]} />
+                  </BarChart>
+                </ResponsiveContainer>
+              </div>
+            )}
           </CardContent>
         </Card>
+
+        <Card>
+          <CardHeader>
+            <div>
+              <CardTitle>Category Breakdown</CardTitle>
+              <CardDescription>
+                Credentials, PII, Financial, and Confidential findings
+              </CardDescription>
+            </div>
+          </CardHeader>
+          <CardContent>
+            {categoriesQuery.isLoading ? (
+              <Skeleton className="h-64 w-full" />
+            ) : (
+              <div className="h-64 w-full">
+                <ResponsiveContainer width="100%" height="100%">
+                  <BarChart
+                    data={categorySeries}
+                    margin={{ top: 10, right: 10, left: -20, bottom: 0 }}
+                  >
+                    <CartesianGrid stroke="#26344B" strokeDasharray="3 3" vertical={false} />
+                    <XAxis
+                      dataKey="label"
+                      tick={{ fill: '#94A3B8', fontSize: 11 }}
+                      axisLine={false}
+                      tickLine={false}
+                    />
+                    <YAxis
+                      allowDecimals={false}
+                      tick={{ fill: '#94A3B8', fontSize: 11 }}
+                      axisLine={false}
+                      tickLine={false}
+                    />
+                    <Tooltip contentStyle={CHART_TOOLTIP_STYLE} />
+                    <Bar name="Findings" dataKey="count" fill="#38BDF8" radius={[4, 4, 0, 0]} />
+                  </BarChart>
+                </ResponsiveContainer>
+              </div>
+            )}
+          </CardContent>
+        </Card>
+      </section>
+
+      <section className="space-y-3">
+        <div>
+          <h2 className="text-sm font-semibold text-ink-primary">Top Exposed Sources</h2>
+          <p className="text-xs text-ink-secondary">
+            Data sources ranked by active non-false-positive finding volume
+          </p>
+        </div>
+        <DataTable
+          columns={topSourceColumns}
+          rows={topSources}
+          getRowKey={(row) => row.sourceId ?? row.sourceName}
+          loading={overviewQuery.isLoading}
+          emptyIcon={Database}
+          emptyTitle="No source exposure metrics yet"
+          emptyDescription="Upload documents or connect GitHub repositories and run a scan to rank top sources."
+        />
       </section>
     </div>
   );

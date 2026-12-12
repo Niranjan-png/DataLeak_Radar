@@ -1,0 +1,12 @@
+{
+  "service": "meridian-billing-worker",
+  "classification": "CONFIDENTIAL - INTERNAL ONLY",
+  "database": {
+    "host": "billing-db.internal",
+    "port": 5432,
+    "db_password": "DemoRepoPassword#6420"
+  },
+  "auth": {
+    "client_secret": "DemoClientSecret!7410"
+  }
+}

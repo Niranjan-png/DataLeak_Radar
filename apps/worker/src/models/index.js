@@ -4,6 +4,8 @@ import {
   EXPOSURE_CLASSIFICATIONS,
   FINDING_CATEGORIES,
   FINDING_STATUSES,
+  NOTIFICATION_SEVERITIES,
+  NOTIFICATION_TYPES,
   ORG_ROLES,
   SCAN_STATUSES,
   SEVERITY_LEVELS,
@@ -176,3 +178,21 @@ const findingSchema = new Schema(
 findingSchema.index({ organizationId: 1, fingerprint: 1 }, { unique: true });
 
 export const FindingModel = mongoose.models.Finding ?? mongoose.model('Finding', findingSchema);
+
+const notificationSchema = new Schema(
+  {
+    organizationId: { type: Schema.Types.ObjectId, required: true },
+    recipientUserId: { type: Schema.Types.ObjectId, default: null },
+    type: { type: String, enum: NOTIFICATION_TYPES, required: true },
+    severity: { type: String, enum: NOTIFICATION_SEVERITIES, default: 'INFO' },
+    title: { type: String, required: true },
+    message: { type: String, required: true },
+    entityType: { type: String, default: null },
+    entityId: { type: String, default: null },
+    readByUserIds: { type: [Schema.Types.ObjectId], default: [] },
+  },
+  { timestamps: { createdAt: true, updatedAt: false }, versionKey: false },
+);
+
+export const NotificationModel =
+  mongoose.models.Notification ?? mongoose.model('Notification', notificationSchema);
