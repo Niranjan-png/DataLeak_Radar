@@ -1,6 +1,7 @@
 import crypto from 'node:crypto';
 import fs from 'node:fs/promises';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { SUPPORTED_DOCUMENT_EXTENSIONS, SUPPORTED_DOCUMENT_MIME_TYPES } from '@dataleak/shared';
 import JSZip from 'jszip';
 import { env } from '../config/env.js';
@@ -9,8 +10,10 @@ import { AppError } from './app-error.js';
 const MAX_ZIP_ENTRIES = 1000;
 const MAX_ZIP_COMPRESSION_RATIO = 100;
 
+const MONOREPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../../../');
+
 export function getUploadBaseDir() {
-  return path.resolve(process.cwd(), env.UPLOAD_TEMP_DIR);
+  return path.resolve(MONOREPO_ROOT, env.UPLOAD_TEMP_DIR);
 }
 
 export function getStagingDir() {

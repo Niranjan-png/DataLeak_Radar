@@ -1,5 +1,7 @@
-import { describe, expect, it, afterAll, beforeAll, beforeEach } from 'vitest';
+import fs from 'node:fs/promises';
+import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { seedDemoData } from '../../scripts/seed-demo.js';
+import { getUploadBaseDir } from '../../utils/file-security.js';
 import {
   AuditLogModel,
   DataSourceModel,
@@ -17,9 +19,11 @@ describe('Phase 8 Demo Seed Script Verification', () => {
 
   beforeEach(async () => {
     await clearTestMongo();
+    await fs.rm(getUploadBaseDir(), { recursive: true, force: true });
   });
 
   afterAll(async () => {
+    await fs.rm(getUploadBaseDir(), { recursive: true, force: true });
     await stopTestMongo();
   });
 

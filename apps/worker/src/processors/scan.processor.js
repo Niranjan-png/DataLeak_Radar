@@ -1,4 +1,5 @@
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { AUDIT_ACTIONS } from '@dataleak/shared';
 import { workerEnv } from '../config/env.js';
 import { logger } from '../config/logger.js';
@@ -13,8 +14,10 @@ import {
 import { parseDocumentFile } from '../parsers/index.js';
 import { fetchGitHubRepositoryFiles } from '../services/github-fetcher.service.js';
 
+const MONOREPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../../../');
+
 function assertSafeStoragePath(storagePath) {
-  const baseDir = path.resolve(process.cwd(), workerEnv.UPLOAD_TEMP_DIR);
+  const baseDir = path.resolve(MONOREPO_ROOT, workerEnv.UPLOAD_TEMP_DIR);
   const resolved = path.resolve(storagePath);
   const rel = path.relative(baseDir, resolved);
   if (!rel || rel.startsWith('..') || path.isAbsolute(rel)) {

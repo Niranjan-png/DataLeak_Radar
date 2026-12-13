@@ -1,5 +1,9 @@
+import crypto from 'node:crypto';
+import fs from 'node:fs/promises';
+import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { AUDIT_ACTIONS } from '@dataleak/shared';
+import mongoose from 'mongoose';
 import { connectDatabase, disconnectDatabase } from '../config/database.js';
 import { env } from '../config/env.js';
 import { logger } from '../config/logger.js';
@@ -15,6 +19,7 @@ import {
   UserModel,
 } from '../models/index.js';
 import { hashPassword, hmacFindingFingerprint } from '../utils/crypto.js';
+import { getUploadBaseDir } from '../utils/file-security.js';
 
 const DEMO_ORG_SLUG = 'meridian-fintech-demo';
 
@@ -104,11 +109,38 @@ export async function seedDemoData() {
     };
   }
 
+  // Clean up any partial artifacts from an interrupted seed run before inserting complete demo data.
+  await Promise.all([
+    DataSourceModel.deleteMany({ organizationId: org._id }),
+    FindingModel.deleteMany({ organizationId: org._id }),
+    IncidentModel.deleteMany({ organizationId: org._id }),
+    NotificationModel.deleteMany({ organizationId: org._id }),
+    AuditLogModel.deleteMany({ organizationId: org._id }),
+  ]);
+
   const now = new Date();
   const oneHourAgo = new Date(now.getTime() - 3600000);
   const twoDaysAgo = new Date(now.getTime() - 2 * 86400000);
 
+  const docSourceId = new mongoose.Types.ObjectId();
+  const sampleText = [
+    'INTERNAL USE ONLY - Q4 Treasury & Billing Review (Synthetic Demo Artifact)',
+    '',
+    'Treasury Settlement IBAN: DE89370400440532013000',
+    'Corporate Procurement Test Card: 4532015112830366',
+    'Escalation Contact: payroll.lead@meridian-demo.internal',
+    'Staging Vault Override: db_password=DemoVaultPass#9812',
+    '',
+  ].join('\n');
+  const sampleBuffer = Buffer.from(sampleText, 'utf8');
+  const orgUploadDir = path.join(getUploadBaseDir(), org._id.toString());
+  await fs.mkdir(orgUploadDir, { recursive: true });
+  const sampleStoragePath = path.join(orgUploadDir, `${docSourceId.toString()}.txt`);
+  await fs.writeFile(sampleStoragePath, sampleBuffer);
+  const sampleSha256 = crypto.createHash('sha256').update(sampleBuffer).digest('hex');
+
   const docSource = await DataSourceModel.create({
+    _id: docSourceId,
     organizationId: org._id,
     name: 'q4-treasury-notes.txt',
     type: 'DOCUMENT',
@@ -119,9 +151,9 @@ export async function seedDemoData() {
       sanitizedName: 'q4-treasury-notes.txt',
       extension: '.txt',
       mimeType: 'text/plain',
-      sizeBytes: 312,
-      sha256: 'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855',
-      storagePath: null,
+      sizeBytes: sampleBuffer.length,
+      sha256: sampleSha256,
+      storagePath: sampleStoragePath,
     },
     lastScannedAt: oneHourAgo,
     lastScanStatus: 'COMPLETED',
@@ -298,9 +330,9 @@ export async function seedDemoData() {
       riskScore: item.riskScore,
       riskBreakdown: {
         severityScore: item.severity === 'CRITICAL' ? 40 : item.severity === 'HIGH' ? 30 : 18,
-        exposureContextScore: 22,
-        confidenceScore: Math.round(item.confidence * 0.2),
-        impactScore: 15,
+        exposureContextScore: item.severity === 'CRITICAL' || item.severity === 'HIGH' ? 18 : 12,
+        confidenceScore: Math.min(25, Math.round(item.confidence * 0.25)),
+        impactScore: item.severity === 'CRITICAL' || item.severity === 'HIGH' ? 15 : 10,
         rationale: [
           `Base severity ${item.severity} applied.`,
           `Confidence evaluated at ${item.confidence}%.`,
