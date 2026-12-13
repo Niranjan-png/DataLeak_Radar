@@ -463,6 +463,23 @@ export function DataSourcesPage() {
             ) : null}
 
             <div
+              role="button"
+              tabIndex={canWriteSources && uploadProgress === null ? 0 : -1}
+              aria-disabled={!canWriteSources || uploadProgress !== null}
+              aria-label="Upload a document: click to browse or drop a file"
+              onClick={() => {
+                if (canWriteSources && uploadProgress === null) fileInputRef.current?.click();
+              }}
+              onKeyDown={(e) => {
+                if (
+                  (e.key === 'Enter' || e.key === ' ') &&
+                  canWriteSources &&
+                  uploadProgress === null
+                ) {
+                  e.preventDefault();
+                  fileInputRef.current?.click();
+                }
+              }}
               onDragOver={(e) => {
                 e.preventDefault();
                 if (canWriteSources) setIsDragging(true);
@@ -479,6 +496,9 @@ export function DataSourcesPage() {
                 isDragging
                   ? 'border-accent-primary bg-accent-primary/[0.08]'
                   : 'border-border-strong bg-canvas hover:border-ink-muted',
+                canWriteSources && uploadProgress === null
+                  ? 'cursor-pointer'
+                  : 'cursor-not-allowed',
               )}
             >
               <span
@@ -493,7 +513,7 @@ export function DataSourcesPage() {
               </span>
               <p className="font-display text-[15px] font-semibold tracking-[-0.01em] text-ink-primary">
                 {canWriteSources
-                  ? 'Drop a document here or click Upload Document'
+                  ? 'Drop a document here, or click to browse'
                   : 'Upload requires ADMIN or ANALYST permissions'}
               </p>
               <p className="mt-1 font-mono text-[10px] uppercase tracking-[0.12em] text-ink-muted">
