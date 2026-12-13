@@ -7,18 +7,32 @@
   body,
   #root {
     min-height: 100%;
-    background-color: #0b1020;
-    color: #e8edf5;
+    background-color: #090909;
+    color: #f5f5f0;
     font-family:
       'Inter',
       system-ui,
       -apple-system,
       'Segoe UI',
       sans-serif;
+    font-feature-settings:
+      'cv11' 1,
+      'ss01' 1;
   }
 
   * {
-    border-color: #26344b;
+    border-color: #292929;
+  }
+
+  ::selection {
+    background: #f5e900;
+    color: #0a0a0a;
+  }
+
+  /* One consistent, high-contrast focus treatment for keyboard users. */
+  :focus-visible {
+    outline: 2px solid #f5e900;
+    outline-offset: 2px;
   }
 
   ::-webkit-scrollbar {
@@ -27,15 +41,111 @@
   }
 
   ::-webkit-scrollbar-track {
-    background: #0b1020;
+    background: #090909;
   }
 
   ::-webkit-scrollbar-thumb {
-    background: #26344b;
-    border-radius: 4px;
+    background: #292929;
+    border-radius: 0;
   }
 
   ::-webkit-scrollbar-thumb:hover {
-    background: #334663;
+    background: #3a3a3a;
+  }
+
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+}
+
+@layer components {
+  /* Small uppercase label used above headings and metrics. */
+  .kicker {
+    @apply font-mono text-[10px] font-medium uppercase tracking-kicker text-ink-muted;
+  }
+
+  /* The short hot-yellow bar that marks a page or section title. */
+  .ink-rule {
+    @apply block h-[3px] w-10 bg-accent-primary;
+  }
+
+  .display-title {
+    @apply font-display font-extrabold tracking-[-0.035em] text-ink-primary;
+  }
+}
+
+/* On hot-yellow surfaces the yellow focus ring would vanish: switch it to ink. */
+.on-yellow :focus-visible {
+  outline-color: #0d0d0d;
+}
+.on-dark :focus-visible {
+  outline-color: #f5e900;
+}
+.on-yellow ::selection {
+  background: #0d0d0d;
+  color: #f5e900;
+}
+
+@keyframes scope-float {
+  0%,
+  100% {
+    transform: translateY(0) rotate(-2deg);
+  }
+  50% {
+    transform: translateY(-10px) rotate(2deg);
+  }
+}
+
+@keyframes marquee {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+@keyframes type-in {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+@keyframes caret-blink {
+  0%,
+  50% {
+    opacity: 1;
+  }
+  50.01%,
+  100% {
+    opacity: 0;
+  }
+}
+
+.type-in {
+  animation: type-in 0.9s steps(5, end) 0.5s both;
+}
+
+.caret-blink {
+  animation: caret-blink 1.05s step-end infinite;
+}
+
+.marquee-track {
+  animation: marquee 38s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
   }
 }

@@ -1,5 +1,5 @@
 import { Building2, KeyRound } from 'lucide-react';
-import { useState } from 'react';
+import { Suspense, useState } from 'react';
 import { Outlet } from 'react-router-dom';
 import {
   AcceptInvitationModal,
@@ -10,6 +10,20 @@ import { useAuth } from '../context/AuthContext.jsx';
 import { Sidebar } from './Sidebar.jsx';
 import { TopNavbar } from './TopNavbar.jsx';
 
+function PageLoader() {
+  return (
+    <div className="space-y-6" role="status" aria-label="Loading page">
+      <div className="h-3 w-40 animate-pulse bg-elevated" />
+      <div className="h-9 w-72 animate-pulse bg-elevated" />
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        {Array.from({ length: 4 }, (_, i) => (
+          <div key={i} className="h-28 animate-pulse rounded-md bg-surface" />
+        ))}
+      </div>
+    </div>
+  );
+}
+
 export function AppLayout() {
   const { activeOrganization } = useAuth();
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
@@ -19,6 +33,12 @@ export function AppLayout() {
 
   return (
     <div className="flex min-h-screen bg-canvas text-ink-primary">
+      <a
+        href="#console-main"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60] focus:rounded-sm focus:bg-accent-primary focus:px-3 focus:py-2 focus:text-sm focus:font-semibold focus:text-accent-ink"
+      >
+        Skip to content
+      </a>
       <Sidebar
         collapsed={sidebarCollapsed}
         onToggleCollapse={() => setSidebarCollapsed((prev) => !prev)}
@@ -33,8 +53,8 @@ export function AppLayout() {
           onOpenAcceptInvite={() => setAcceptInviteOpen(true)}
         />
 
-        <main className="flex-1 px-4 py-6 lg:px-8">
-          <div className="mx-auto max-w-7xl">
+        <main id="console-main" className="flex-1 px-4 py-8 sm:px-6 lg:px-10 lg:py-10">
+          <div className="mx-auto max-w-[1440px]">
             {!activeOrganization ? (
               <AlertBanner
                 variant="warning"
@@ -58,12 +78,14 @@ export function AppLayout() {
               </AlertBanner>
             ) : null}
 
-            <Outlet
-              context={{
-                openCreateOrganization: () => setCreateOrgOpen(true),
-                openAcceptInvitation: () => setAcceptInviteOpen(true),
-              }}
-            />
+            <Suspense fallback={<PageLoader />}>
+              <Outlet
+                context={{
+                  openCreateOrganization: () => setCreateOrgOpen(true),
+                  openAcceptInvitation: () => setAcceptInviteOpen(true),
+                }}
+              />
+            </Suspense>
           </div>
         </main>
       </div>

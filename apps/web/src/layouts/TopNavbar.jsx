@@ -128,7 +128,7 @@ export function TopNavbar({ onOpenMobileMenu, onOpenCreateOrg, onOpenAcceptInvit
   };
 
   return (
-    <header className="sticky top-0 z-30 flex h-14 shrink-0 items-center justify-between gap-3 border-b border-border-subtle bg-sidebar px-4 lg:px-6">
+    <header className="sticky top-0 z-30 flex h-16 shrink-0 items-center justify-between gap-3 border-b border-border-subtle bg-canvas/85 px-4 backdrop-blur-md lg:px-8">
       <div className="flex min-w-0 items-center gap-3">
         <button
           type="button"
@@ -157,7 +157,7 @@ export function TopNavbar({ onOpenMobileMenu, onOpenCreateOrg, onOpenAcceptInvit
           </button>
 
           {orgMenuOpen ? (
-            <div className="absolute left-0 mt-1.5 w-72 rounded-md border border-border-subtle bg-surface py-1.5 shadow-xl shadow-black/50">
+            <div className="absolute left-0 mt-1.5 w-72 rounded-md border border-border-strong bg-surface py-1.5 shadow-2xl shadow-black/60 animate-rise-in">
               <div className="px-3 py-1.5 text-[11px] font-semibold uppercase tracking-wider text-ink-muted">
                 Organizations ({organizations.length})
               </div>
@@ -251,12 +251,12 @@ export function TopNavbar({ onOpenMobileMenu, onOpenCreateOrg, onOpenAcceptInvit
               }}
               placeholder="Jump to module..."
               aria-label="Search modules"
-              className="h-8 w-52 rounded-md border border-border-subtle bg-canvas pl-8 pr-3 text-xs text-ink-primary placeholder:text-ink-muted focus:w-64 focus:border-accent-primary focus:outline-none"
+              className="h-8 w-52 rounded-md border border-border-subtle bg-canvas pl-8 pr-3 text-xs text-ink-primary placeholder:text-ink-muted transition-[width,border-color] focus:w-64 focus:border-accent-primary focus:outline-none"
             />
           </div>
 
           {searchOpen ? (
-            <div className="absolute right-0 mt-1.5 w-64 rounded-md border border-border-subtle bg-surface py-1.5 shadow-xl shadow-black/50">
+            <div className="absolute right-0 mt-1.5 w-64 rounded-md border border-border-strong bg-surface py-1.5 shadow-2xl shadow-black/60 animate-rise-in">
               <p className="px-3 py-1 text-[10px] font-semibold uppercase tracking-wider text-ink-muted">
                 Console Navigation
               </p>
@@ -301,7 +301,7 @@ export function TopNavbar({ onOpenMobileMenu, onOpenCreateOrg, onOpenAcceptInvit
             {unreadCount > 0 ? (
               <span
                 aria-label={`${unreadCount} unread notifications`}
-                className="absolute -right-1 -top-1 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-accent-primary px-1 text-[10px] font-semibold tabular-nums text-white"
+                className="absolute -right-1 -top-1 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-accent-primary px-1 text-[10px] font-bold tabular-nums text-accent-ink"
               >
                 {unreadCount > 99 ? '99+' : unreadCount}
               </span>
@@ -309,7 +309,7 @@ export function TopNavbar({ onOpenMobileMenu, onOpenCreateOrg, onOpenAcceptInvit
           </button>
 
           {notifOpen ? (
-            <div className="absolute right-0 mt-1.5 w-96 rounded-md border border-border-subtle bg-surface p-3.5 shadow-xl shadow-black/50">
+            <div className="absolute right-0 mt-1.5 w-96 rounded-md border border-border-strong bg-surface p-3.5 shadow-2xl shadow-black/60 animate-rise-in">
               <div className="flex items-center justify-between border-b border-border-subtle pb-2.5">
                 <div className="flex items-center gap-2">
                   <p className="text-xs font-semibold text-ink-primary">Notification Center</p>
@@ -440,7 +440,7 @@ export function TopNavbar({ onOpenMobileMenu, onOpenCreateOrg, onOpenAcceptInvit
           </button>
 
           {userMenuOpen ? (
-            <div className="absolute right-0 mt-1.5 w-60 rounded-md border border-border-subtle bg-surface py-1.5 shadow-xl shadow-black/50">
+            <div className="absolute right-0 mt-1.5 w-60 rounded-md border border-border-strong bg-surface py-1.5 shadow-2xl shadow-black/60 animate-rise-in">
               <div className="border-b border-border-subtle px-3 py-2">
                 <p className="truncate text-xs font-semibold text-ink-primary">{user?.name}</p>
                 <p className="truncate text-[11px] text-ink-secondary">{user?.email}</p>

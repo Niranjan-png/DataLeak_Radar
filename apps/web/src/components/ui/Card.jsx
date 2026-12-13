@@ -22,11 +22,20 @@ export function CardHeader({ children, className }) {
 }
 
 export function CardTitle({ children, className }) {
-  return <h2 className={cn('text-sm font-semibold text-ink-primary', className)}>{children}</h2>;
+  return (
+    <h2
+      className={cn(
+        'font-display text-[14px] font-semibold tracking-[-0.01em] text-ink-primary',
+        className,
+      )}
+    >
+      {children}
+    </h2>
+  );
 }
 
 export function CardDescription({ children, className }) {
-  return <p className={cn('mt-0.5 text-xs text-ink-secondary', className)}>{children}</p>;
+  return <p className={cn('mt-0.5 text-xs text-ink-muted', className)}>{children}</p>;
 }
 
 export function CardContent({ children, className }) {

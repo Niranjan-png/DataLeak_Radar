@@ -1,32 +1,45 @@
-import { Loader2, Shield } from 'lucide-react';
+import { Suspense, lazy } from 'react';
 import { Navigate, Outlet, Route, Routes, useLocation } from 'react-router-dom';
+import { RadarMark } from '../components/brand/RadarMark.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
 import { AppLayout } from '../layouts/AppLayout.jsx';
-import { AnalyticsPage } from '../pages/AnalyticsPage.jsx';
-import { AuditLogsPage } from '../pages/AuditLogsPage.jsx';
 import { LoginPage } from '../pages/auth/LoginPage.jsx';
 import { RegisterPage } from '../pages/auth/RegisterPage.jsx';
-import { DataSourcesPage } from '../pages/DataSourcesPage.jsx';
-import { FindingDetailPage } from '../pages/FindingDetailPage.jsx';
-import { FindingsPage } from '../pages/FindingsPage.jsx';
-import { IncidentCenterPage } from '../pages/IncidentCenterPage.jsx';
-import { IncidentDetailPage } from '../pages/IncidentDetailPage.jsx';
-import { OverviewPage } from '../pages/OverviewPage.jsx';
-import { ScanCenterPage } from '../pages/ScanCenterPage.jsx';
-import { SettingsPage } from '../pages/SettingsPage.jsx';
-import { TeamPage } from '../pages/TeamPage.jsx';
 
-function SessionLoaderScreen() {
+// Console pages are split per route; the landing page carries WebGL and is split on its own.
+const named = (loader, name) => lazy(() => loader().then((m) => ({ default: m[name] })));
+const LandingPage = lazy(() => import('../pages/LandingPage.jsx'));
+const OverviewPage = named(() => import('../pages/OverviewPage.jsx'), 'OverviewPage');
+const DataSourcesPage = named(() => import('../pages/DataSourcesPage.jsx'), 'DataSourcesPage');
+const ScanCenterPage = named(() => import('../pages/ScanCenterPage.jsx'), 'ScanCenterPage');
+const FindingsPage = named(() => import('../pages/FindingsPage.jsx'), 'FindingsPage');
+const FindingDetailPage = named(() => import('../pages/FindingDetailPage.jsx'), 'FindingDetailPage');
+const IncidentCenterPage = named(
+  () => import('../pages/IncidentCenterPage.jsx'),
+  'IncidentCenterPage',
+);
+const IncidentDetailPage = named(
+  () => import('../pages/IncidentDetailPage.jsx'),
+  'IncidentDetailPage',
+);
+const AnalyticsPage = named(() => import('../pages/AnalyticsPage.jsx'), 'AnalyticsPage');
+const AuditLogsPage = named(() => import('../pages/AuditLogsPage.jsx'), 'AuditLogsPage');
+const TeamPage = named(() => import('../pages/TeamPage.jsx'), 'TeamPage');
+const SettingsPage = named(() => import('../pages/SettingsPage.jsx'), 'SettingsPage');
+
+export function FullScreenLoader({ label = 'Verifying security session' }) {
   return (
-    <div className="flex min-h-screen flex-col items-center justify-center bg-canvas text-ink-secondary">
-      <div className="flex items-center gap-2.5 text-sm font-medium text-ink-primary">
-        <Shield className="h-5 w-5 text-accent-primary" />
-        <span>DataLeak Radar</span>
-      </div>
-      <div className="mt-3 flex items-center gap-2 text-xs">
-        <Loader2 className="h-3.5 w-3.5 animate-spin text-accent-primary" />
-        <span>Verifying security session...</span>
-      </div>
+    <div
+      className="flex min-h-screen flex-col items-center justify-center gap-4 bg-canvas"
+      role="status"
+    >
+      <span className="relative flex h-12 w-12 items-center justify-center text-accent-primary">
+        <span className="absolute inset-0 animate-ping-soft rounded-full border border-accent-primary/50" />
+        <RadarMark className="h-8 w-8" />
+      </span>
+      <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-ink-muted">
+        {label}…
+      </span>
     </div>
   );
 }
@@ -36,7 +49,7 @@ function ProtectedRoute() {
   const location = useLocation();
 
   if (status === 'loading') {
-    return <SessionLoaderScreen />;
+    return <FullScreenLoader />;
   }
 
   if (!isAuthenticated) {
@@ -50,7 +63,7 @@ function PublicOnlyRoute() {
   const { status, isAuthenticated } = useAuth();
 
   if (status === 'loading') {
-    return <SessionLoaderScreen />;
+    return <FullScreenLoader />;
   }
 
   if (isAuthenticated) {
@@ -84,8 +97,15 @@ export function AppRoutes() {
         </Route>
       </Route>
 
-      <Route path="/" element={<Navigate to="/overview" replace />} />
-      <Route path="*" element={<Navigate to="/overview" replace />} />
+      <Route
+        path="/"
+        element={
+          <Suspense fallback={<FullScreenLoader label="Loading" />}>
+            <LandingPage />
+          </Suspense>
+        }
+      />
+      <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
   );
 }

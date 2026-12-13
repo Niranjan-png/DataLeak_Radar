@@ -137,7 +137,7 @@ export function ScanCenterPage() {
             <span className="max-w-[96px] truncate">{row.currentStage}</span>
             <span className="tabular-nums">{row.progress}%</span>
           </div>
-          <div className="h-1.5 w-full overflow-hidden rounded-full bg-elevated">
+          <div className="h-1.5 w-full overflow-hidden bg-elevated">
             <div
               className="h-full bg-accent-primary transition-all"
               style={{ width: `${row.progress}%` }}

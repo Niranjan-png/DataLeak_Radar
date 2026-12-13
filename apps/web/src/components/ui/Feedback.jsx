@@ -3,7 +3,7 @@ import { cn } from '../../utils/cn.js';
 
 const BANNER_STYLES = {
   info: {
-    container: 'border-accent-primary/30 bg-accent-primary/10 text-ink-primary',
+    container: 'border-border-strong bg-surface text-ink-primary',
     icon: Info,
     iconColor: 'text-accent-primary',
   },
@@ -32,7 +32,7 @@ export function AlertBanner({ variant = 'info', title, children, action, classNa
     <div
       role={variant === 'error' ? 'alert' : 'status'}
       className={cn(
-        'flex items-start justify-between gap-3 rounded-md border px-4 py-3 text-sm',
+        'flex flex-col gap-3 rounded-md border px-4 py-3 text-sm sm:flex-row sm:items-start sm:justify-between',
         style.container,
         className,
       )}
@@ -53,16 +53,16 @@ export function EmptyState({ icon: Icon, title, description, action, className }
   return (
     <div
       className={cn(
-        'flex flex-col items-center justify-center rounded-md border border-dashed border-border-subtle bg-canvas/40 px-6 py-10 text-center',
+        'flex flex-col items-center justify-center rounded-md border border-dashed border-border-strong bg-canvas px-6 py-12 text-center',
         className,
       )}
     >
       {Icon ? (
-        <div className="mb-3 flex h-10 w-10 items-center justify-center rounded-md border border-border-subtle bg-elevated text-ink-secondary">
+        <div className="mb-4 flex h-11 w-11 items-center justify-center rounded-full border border-border-strong bg-surface text-accent-primary">
           <Icon className="h-5 w-5" aria-hidden="true" />
         </div>
       ) : null}
-      <h3 className="text-sm font-medium text-ink-primary">{title}</h3>
+      <h3 className="font-display text-[15px] font-semibold tracking-[-0.01em] text-ink-primary">{title}</h3>
       {description ? (
         <p className="mt-1 max-w-md text-xs leading-relaxed text-ink-secondary">{description}</p>
       ) : null}

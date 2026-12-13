@@ -266,7 +266,7 @@ export function IncidentDetailPage() {
           <section className="space-y-3">
             <div className="flex items-center justify-between">
               <div>
-                <h2 className="text-sm font-semibold text-ink-primary">Linked Findings</h2>
+                <h2 className="font-display text-base font-bold tracking-[-0.02em] text-ink-primary">Linked Findings</h2>
                 <p className="text-xs text-ink-secondary">
                   Redacted exposures escalated into this incident
                 </p>

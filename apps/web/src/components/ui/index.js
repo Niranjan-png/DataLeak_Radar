@@ -8,3 +8,4 @@ export * from './Modal.jsx';
 export * from './DataTable.jsx';
 export * from './PageHeader.jsx';
 export * from './MetricCard.jsx';
+export * from './PasswordInput.jsx';

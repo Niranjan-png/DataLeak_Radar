@@ -52,7 +52,7 @@ function ScoreBar({ label, value, max }) {
           {value} / {max}
         </span>
       </div>
-      <div className="h-1.5 w-full overflow-hidden rounded-full bg-elevated">
+      <div className="h-1.5 w-full overflow-hidden bg-elevated">
         <div className="h-full bg-accent-primary" style={{ width: `${pct}%` }} />
       </div>
     </div>

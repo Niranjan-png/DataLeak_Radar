@@ -7,6 +7,7 @@ import {
   Bar,
   BarChart,
   CartesianGrid,
+  Cell,
   Line,
   LineChart,
   ResponsiveContainer,
@@ -30,18 +31,20 @@ import {
 } from '../components/ui/index.js';
 import { useAuth } from '../context/AuthContext.jsx';
 import {
+  AXIS_TICK,
+  CATEGORY_COLORS,
+  CHART_COLORS,
+  CHART_TOOLTIP_LABEL_STYLE,
+  CHART_TOOLTIP_STYLE,
+  SEVERITY_COLORS,
+} from '../utils/chartTheme.js';
+import {
   useAnalyticsCategories,
   useAnalyticsOverview,
   useAnalyticsSeverity,
   useAnalyticsTrends,
 } from '../hooks/useAnalyticsAndNotifications.js';
 
-const CHART_TOOLTIP_STYLE = {
-  backgroundColor: '#121C30',
-  borderColor: '#26344B',
-  borderRadius: '6px',
-  fontSize: '12px',
-};
 
 export function AnalyticsPage() {
   const { activeOrganization, activeOrganizationId, can } = useAuth();
@@ -207,35 +210,41 @@ export function AnalyticsPage() {
                     data={trendSeries}
                     margin={{ top: 10, right: 10, left: -20, bottom: 0 }}
                   >
-                    <CartesianGrid stroke="#26344B" strokeDasharray="3 3" vertical={false} />
+                    <CartesianGrid stroke={CHART_COLORS.grid} vertical={false} />
                     <XAxis
                       dataKey="label"
-                      tick={{ fill: '#94A3B8', fontSize: 11 }}
+                      tick={AXIS_TICK}
                       axisLine={false}
                       tickLine={false}
                     />
                     <YAxis
                       allowDecimals={false}
-                      tick={{ fill: '#94A3B8', fontSize: 11 }}
+                      tick={AXIS_TICK}
                       axisLine={false}
                       tickLine={false}
                     />
-                    <Tooltip contentStyle={CHART_TOOLTIP_STYLE} />
+                    <Tooltip
+                      contentStyle={CHART_TOOLTIP_STYLE}
+                      labelStyle={CHART_TOOLTIP_LABEL_STYLE}
+                      cursor={{ fill: CHART_COLORS.cursor, stroke: CHART_COLORS.grid }}
+                    />
                     <Area
                       name="Detected"
                       type="monotone"
                       dataKey="findingsDetected"
-                      stroke="#4F8CFF"
-                      fill="#4F8CFF"
-                      fillOpacity={0.18}
+                      stroke={CHART_COLORS.accent}
+                      strokeWidth={2}
+                      fill={CHART_COLORS.accent}
+                      fillOpacity={0.12}
                     />
                     <Area
                       name="Resolved"
                       type="monotone"
                       dataKey="findingsResolved"
-                      stroke="#22C55E"
-                      fill="#22C55E"
-                      fillOpacity={0.14}
+                      stroke={SEVERITY_COLORS.LOW}
+                      strokeWidth={2}
+                      fill={SEVERITY_COLORS.LOW}
+                      fillOpacity={0.08}
                     />
                   </AreaChart>
                 </ResponsiveContainer>
@@ -263,26 +272,30 @@ export function AnalyticsPage() {
                     data={trendSeries}
                     margin={{ top: 10, right: 10, left: -20, bottom: 0 }}
                   >
-                    <CartesianGrid stroke="#26344B" strokeDasharray="3 3" vertical={false} />
+                    <CartesianGrid stroke={CHART_COLORS.grid} vertical={false} />
                     <XAxis
                       dataKey="label"
-                      tick={{ fill: '#94A3B8', fontSize: 11 }}
+                      tick={AXIS_TICK}
                       axisLine={false}
                       tickLine={false}
                     />
                     <YAxis
                       domain={[0, 100]}
                       allowDecimals={false}
-                      tick={{ fill: '#94A3B8', fontSize: 11 }}
+                      tick={AXIS_TICK}
                       axisLine={false}
                       tickLine={false}
                     />
-                    <Tooltip contentStyle={CHART_TOOLTIP_STYLE} />
+                    <Tooltip
+                      contentStyle={CHART_TOOLTIP_STYLE}
+                      labelStyle={CHART_TOOLTIP_LABEL_STYLE}
+                      cursor={{ fill: CHART_COLORS.cursor, stroke: CHART_COLORS.grid }}
+                    />
                     <Line
                       name="Avg Risk Score"
                       type="monotone"
                       dataKey="avgRiskScore"
-                      stroke="#F97316"
+                      stroke={CHART_COLORS.accent}
                       strokeWidth={2}
                       dot={false}
                     />
@@ -312,22 +325,40 @@ export function AnalyticsPage() {
                     data={severitySeries}
                     margin={{ top: 10, right: 10, left: -20, bottom: 0 }}
                   >
-                    <CartesianGrid stroke="#26344B" strokeDasharray="3 3" vertical={false} />
+                    <CartesianGrid stroke={CHART_COLORS.grid} vertical={false} />
                     <XAxis
                       dataKey="severity"
-                      tick={{ fill: '#94A3B8', fontSize: 11 }}
+                      tick={AXIS_TICK}
                       axisLine={false}
                       tickLine={false}
                     />
                     <YAxis
                       allowDecimals={false}
-                      tick={{ fill: '#94A3B8', fontSize: 11 }}
+                      tick={AXIS_TICK}
                       axisLine={false}
                       tickLine={false}
                     />
-                    <Tooltip contentStyle={CHART_TOOLTIP_STYLE} />
-                    <Bar name="Total" dataKey="count" fill="#4F8CFF" radius={[4, 4, 0, 0]} />
-                    <Bar name="Open" dataKey="openCount" fill="#EF4444" radius={[4, 4, 0, 0]} />
+                    <Tooltip
+                      contentStyle={CHART_TOOLTIP_STYLE}
+                      labelStyle={CHART_TOOLTIP_LABEL_STYLE}
+                      cursor={{ fill: CHART_COLORS.cursor, stroke: CHART_COLORS.grid }}
+                    />
+                    <Bar name="Total" dataKey="count" radius={[2, 2, 0, 0]} maxBarSize={44}>
+                      {severitySeries.map((entry) => (
+                        <Cell
+                          key={entry.severity}
+                          fill={SEVERITY_COLORS[String(entry.severity).toUpperCase()] ?? CHART_COLORS.bone}
+                        />
+                      ))}
+                    </Bar>
+                    <Bar
+                      name="Open"
+                      dataKey="openCount"
+                      fill={CHART_COLORS.bone}
+                      fillOpacity={0.22}
+                      radius={[2, 2, 0, 0]}
+                      maxBarSize={44}
+                    />
                   </BarChart>
                 </ResponsiveContainer>
               </div>
@@ -354,21 +385,32 @@ export function AnalyticsPage() {
                     data={categorySeries}
                     margin={{ top: 10, right: 10, left: -20, bottom: 0 }}
                   >
-                    <CartesianGrid stroke="#26344B" strokeDasharray="3 3" vertical={false} />
+                    <CartesianGrid stroke={CHART_COLORS.grid} vertical={false} />
                     <XAxis
                       dataKey="label"
-                      tick={{ fill: '#94A3B8', fontSize: 11 }}
+                      tick={AXIS_TICK}
                       axisLine={false}
                       tickLine={false}
                     />
                     <YAxis
                       allowDecimals={false}
-                      tick={{ fill: '#94A3B8', fontSize: 11 }}
+                      tick={AXIS_TICK}
                       axisLine={false}
                       tickLine={false}
                     />
-                    <Tooltip contentStyle={CHART_TOOLTIP_STYLE} />
-                    <Bar name="Findings" dataKey="count" fill="#38BDF8" radius={[4, 4, 0, 0]} />
+                    <Tooltip
+                      contentStyle={CHART_TOOLTIP_STYLE}
+                      labelStyle={CHART_TOOLTIP_LABEL_STYLE}
+                      cursor={{ fill: CHART_COLORS.cursor, stroke: CHART_COLORS.grid }}
+                    />
+                    <Bar name="Findings" dataKey="count" radius={[2, 2, 0, 0]} maxBarSize={56}>
+                      {categorySeries.map((entry) => (
+                        <Cell
+                          key={entry.label}
+                          fill={CATEGORY_COLORS[String(entry.label).toUpperCase()] ?? CHART_COLORS.bone}
+                        />
+                      ))}
+                    </Bar>
                   </BarChart>
                 </ResponsiveContainer>
               </div>
@@ -379,7 +421,9 @@ export function AnalyticsPage() {
 
       <section className="space-y-3">
         <div>
-          <h2 className="text-sm font-semibold text-ink-primary">Top Exposed Sources</h2>
+          <h2 className="font-display text-base font-bold tracking-[-0.02em] text-ink-primary">
+            Top Exposed Sources
+          </h2>
           <p className="text-xs text-ink-secondary">
             Data sources ranked by active non-false-positive finding volume
           </p>

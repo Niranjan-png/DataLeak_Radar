@@ -18,6 +18,7 @@ import {
   PageHeader,
   Select,
 } from '../components/ui/index.js';
+import { cn } from '../utils/cn.js';
 import { useAuth } from '../context/AuthContext.jsx';
 import { useFindings, useFindingsSummary } from '../hooks/useFindings.js';
 
@@ -94,7 +95,28 @@ export function FindingsPage() {
       key: 'riskScore',
       label: 'Risk Score',
       cellClassName: 'tabular-nums text-xs font-semibold text-ink-primary',
-      render: (row) => `${row.riskScore} / 100`,
+      render: (row) => (
+        <div className="flex items-center gap-2.5">
+          <span className="font-mono text-xs tabular-nums text-ink-primary">
+            {`${row.riskScore} / 100`}
+          </span>
+          <span className="h-1 w-12 bg-elevated" aria-hidden="true">
+            <span
+              className={cn(
+                'block h-full',
+                row.riskScore >= 80
+                  ? 'bg-severity-critical'
+                  : row.riskScore >= 60
+                    ? 'bg-severity-high'
+                    : row.riskScore >= 40
+                      ? 'bg-severity-medium'
+                      : 'bg-severity-low',
+              )}
+              style={{ width: `${Math.min(100, row.riskScore)}%` }}
+            />
+          </span>
+        </div>
+      ),
     },
     {
       key: 'confidence',

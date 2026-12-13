@@ -475,19 +475,31 @@ export function DataSourcesPage() {
                 if (dropped) void handleFileUpload(dropped);
               }}
               className={cn(
-                'flex flex-col items-center justify-center rounded-md border border-dashed px-4 py-6 text-center transition-colors',
+                'flex flex-col items-center justify-center rounded-md border-[1.5px] border-dashed px-4 py-10 text-center transition-[background-color,border-color] duration-150',
                 isDragging
-                  ? 'border-accent-primary bg-accent-primary/10'
-                  : 'border-border-subtle bg-canvas/50',
+                  ? 'border-accent-primary bg-accent-primary/[0.08]'
+                  : 'border-border-strong bg-canvas hover:border-ink-muted',
               )}
             >
-              <Upload className="mb-2 h-5 w-5 text-accent-primary" />
-              <p className="text-xs font-medium text-ink-primary">
+              <span
+                className={cn(
+                  'mb-3 flex h-11 w-11 items-center justify-center rounded-full transition-colors',
+                  isDragging
+                    ? 'bg-accent-primary text-accent-ink'
+                    : 'border border-border-strong text-accent-primary',
+                )}
+              >
+                <Upload className="h-5 w-5" aria-hidden="true" />
+              </span>
+              <p className="font-display text-[15px] font-semibold tracking-[-0.01em] text-ink-primary">
                 {canWriteSources
                   ? 'Drop a document here or click Upload Document'
                   : 'Upload requires ADMIN or ANALYST permissions'}
               </p>
-              <p className="mt-1 text-[11px] text-ink-secondary">
+              <p className="mt-1 font-mono text-[10px] uppercase tracking-[0.12em] text-ink-muted">
+                PDF · DOCX · XLSX · CSV · TXT · JSON
+              </p>
+              <p className="mt-2 max-w-sm text-[11px] text-ink-secondary">
                 Magic-byte signature, MIME, path-traversal, and archive-bomb checks enforced
                 server-side.
               </p>
@@ -497,7 +509,7 @@ export function DataSourcesPage() {
                     <span>Uploading...</span>
                     <span className="tabular-nums">{uploadProgress}%</span>
                   </div>
-                  <div className="h-1.5 w-full overflow-hidden rounded-full bg-elevated">
+                  <div className="h-1.5 w-full overflow-hidden bg-elevated">
                     <div
                       className="h-full bg-accent-primary transition-all"
                       style={{ width: `${uploadProgress}%` }}

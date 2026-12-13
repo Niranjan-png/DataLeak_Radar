@@ -33,7 +33,7 @@ export function Modal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/65 p-4"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-[2px]"
       role="dialog"
       aria-modal="true"
       aria-labelledby="modal-title"
@@ -45,13 +45,16 @@ export function Modal({
     >
       <div
         className={cn(
-          'w-full rounded-md border border-border-subtle bg-surface shadow-2xl shadow-black/50',
+          'max-h-[calc(100vh-2rem)] w-full animate-rise-in overflow-y-auto rounded-md border border-border-strong bg-surface shadow-2xl shadow-black/60',
           maxWidth,
         )}
       >
         <div className="flex items-start justify-between gap-4 border-b border-border-subtle px-5 py-4">
           <div>
-            <h2 id="modal-title" className="text-sm font-semibold text-ink-primary">
+            <h2
+              id="modal-title"
+              className="font-display text-base font-bold tracking-[-0.02em] text-ink-primary"
+            >
               {title}
             </h2>
             {description ? <p className="mt-1 text-xs text-ink-secondary">{description}</p> : null}
